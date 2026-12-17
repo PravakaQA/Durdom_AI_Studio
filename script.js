@@ -382,6 +382,7 @@
         const open = mobileMenu.classList.toggle('is-open');
         burger.classList.toggle('is-open', open);
         mobileMenu.setAttribute('aria-hidden', !open);
+        burger.setAttribute('aria-expanded', open);
         document.body.style.overflow = open ? 'hidden' : '';
       });
       mobileMenu.querySelectorAll('[data-mobile-nav]').forEach(a => {
@@ -389,6 +390,7 @@
           mobileMenu.classList.remove('is-open');
           burger.classList.remove('is-open');
           mobileMenu.setAttribute('aria-hidden', 'true');
+          burger.setAttribute('aria-expanded', 'false');
           document.body.style.overflow = '';
         });
       });
@@ -409,9 +411,9 @@
       const tags = p.tags.slice(0, 4).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       const priceStr = p.price === null ? 'По запросу' : (p.price === 0 ? 'FREE' : `$${p.price}`);
       const oldStr = p.oldPrice ? `<s>$${p.oldPrice}</s>` : '';
-      return `<article class="product-card" data-product-open="${p.id}">
+      return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
-          <img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />
+          ${p.coverImage ? `<img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />` : ''}
           <div class="product-card__badges">${badges}</div>
         </div>
         <div class="product-card__body">
@@ -425,11 +427,60 @@
     }).join('');
   }
 
+  function setModalCover(cover, src) {
+    cover.querySelector('img')?.remove();
+    if (!src) return;
+    const image = new Image();
+    image.className = 'modal__cover-img';
+    image.alt = '';
+    image.src = src;
+    cover.appendChild(image);
+  }
+
+  function initCardKeyboard() {
+    document.addEventListener('keydown', e => {
+      if (!e.target.matches?.('.product-card, .showreel-card')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) e.target.click();
+      }
+    });
+    document.querySelectorAll('.modal, .photo-lightbox').forEach(panel => {
+      panel.addEventListener('keydown', e => {
+        if (e.key !== 'Tab') return;
+        const controls = [...panel.querySelectorAll('button:enabled, a[href], select, video[controls]')]
+          .filter(el => el.getClientRects().length);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (e.target === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      });
+    });
+  }
+
+  function hideCardModal(modal, opener) {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    opener?.focus({ preventScroll: true });
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function showCardModal(modal) {
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal__dialog').scrollTop = 0;
+    modal.querySelector('.modal__content').scrollTop = 0;
+    modal.querySelector('.modal__close').focus({ preventScroll: true });
+  }
+
   /* === PRODUCT MODAL (Arsenal page) === */
   function initModal() {
     const modal = document.getElementById('product-modal');
     if (!modal) return;
-    const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+    let opener;
+    const close = () => hideCardModal(modal, opener);
     function openProduct(id) {
       const p = products[id];
       if (!p) return;
@@ -444,8 +495,7 @@
       document.getElementById('modal-description').textContent = p.description;
       document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
       document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
-      const img = document.getElementById('modal-cover-img');
-      img.src = p.coverImage; img.alt = p.title;
+      setModalCover(document.getElementById('modal-cover'), p.coverImage);
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
       if (p.runs) { runsS.style.display = ''; runsP.textContent = p.runs; } else { runsS.style.display = 'none'; }
@@ -469,11 +519,13 @@
           if (trustBadge) trustBadge.style.display = 'flex';
         }
       }
-      modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+      showCardModal(modal);
     }
     document.addEventListener('click', e => {
       const card = e.target.closest('[data-product-open]');
-      if (card) openProduct(card.dataset.productOpen);
+      if (!card) return;
+      opener = card;
+      openProduct(card.dataset.productOpen);
     });
     modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
@@ -524,9 +576,12 @@
     grid.innerHTML = serviceOrder.map((id, idx) => {
       const s = services[id];
       if (!s) return '';
+      const preview = A.services && A.services[idx] ? A.services[idx].preview : '';
+      const imgHtml = preview ? `<img class="service-cover-img" src="${preview}" alt="${s.title}" loading="lazy" />` : '';
       const tags = s.tags.slice(0, 3).map(t => `<span class="product-card__tag">${t}</span>`).join('');
-      return `<article class="product-card" data-service-open="${s.id}">
+      return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-service-open="${s.id}">
         <div class="product-card__cover service-cover-bg">
+          ${imgHtml}
           <div class="service-cover-title">${s.cardTitle || s.title}</div>
         </div>
         <div class="product-card__body">
@@ -544,10 +599,12 @@
   function initServiceModal() {
     const modal = document.getElementById('service-modal');
     if (!modal) return;
-    const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+    let opener;
+    const close = () => hideCardModal(modal, opener);
     function openService(id) {
       const s = services[id];
       if (!s) return;
+      setModalCover(document.getElementById('svc-modal-cover'), A.services?.[serviceOrder.indexOf(id)]?.preview);
       document.getElementById('svc-modal-title').textContent = s.title;
       document.getElementById('svc-modal-description').textContent = s.description;
       document.getElementById('svc-modal-features').innerHTML = s.features.map(f => `<li>${f}</li>`).join('');
@@ -591,8 +648,8 @@
         } else if (s.id === 'video') {
           html = `
             <div class="duration-selector-wrap" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
-              <label for="duration-select" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
-              <select id="duration-select" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
+              <label for="duration-select-video" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
+              <select id="duration-select-video" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
                 <option value="1">15 сек</option>
                 <option value="2">30 сек</option>
                 <option value="3">45 сек</option>
@@ -629,8 +686,8 @@
         } else if (s.id === 'lipsync') {
           html = `
             <div class="duration-selector-wrap" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
-              <label for="duration-select" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
-              <select id="duration-select" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
+              <label for="duration-select-lipsync" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
+              <select id="duration-select-lipsync" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
                 <option value="1">15 сек</option>
                 <option value="2">30 сек</option>
                 <option value="3">45 сек</option>
@@ -668,7 +725,7 @@
         pricingEl.innerHTML = html;
 
         // Dynamic select updates
-        const select = pricingEl.querySelector('#duration-select');
+        const select = pricingEl.querySelector('.duration-select');
         if (select) {
           select.addEventListener('change', () => {
             const qty = parseInt(select.value, 10) || 1;
@@ -690,9 +747,9 @@
         }
       }
 
-      modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+      showCardModal(modal);
       // GSAP entrance
-      if (typeof gsap !== 'undefined' && window.location.protocol !== 'file:') {
+      if (typeof gsap !== 'undefined' && window.location.protocol !== 'file:' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const dialog = modal.querySelector('.modal__dialog');
         gsap.fromTo(dialog, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'power3.out' });
         gsap.fromTo(modal.querySelectorAll('.modal__section, .modal__content h2, .modal__content .btn'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, duration: 0.4, ease: 'power3.out', delay: 0.15 });
@@ -700,7 +757,9 @@
     }
     document.addEventListener('click', e => {
       const card = e.target.closest('[data-service-open]');
-      if (card) openService(card.dataset.serviceOpen);
+      if (!card) return;
+      opener = card;
+      openService(card.dataset.serviceOpen);
     });
     modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
@@ -760,7 +819,7 @@
   function initReveal() {
     const obs = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); } });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
   }
 
@@ -768,27 +827,46 @@
   function initShowreelTabs() {
     const tabs = document.querySelectorAll('.showreel-tab');
     if (!tabs.length) return;
-    const grids = [document.getElementById('showreel-grid'), document.getElementById('works-full-grid')].filter(Boolean);
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('is-active'));
-        tab.classList.add('is-active');
-        const filter = tab.dataset.filter;
-        grids.forEach(grid => {
-          grid.querySelectorAll('[data-category]').forEach(c => {
-            c.style.display = (filter === 'all' || c.dataset.category === filter) ? '' : 'none';
-          });
-        });
+    const grid = document.getElementById('showreel-grid') || document.getElementById('works-full-grid');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll('.showreel-card')];
+    const limit = grid.id === 'showreel-grid' ? 6 : Infinity;
+    function applyFilter(selected) {
+      const filter = selected.dataset.filter;
+      tabs.forEach(tab => {
+        tab.classList.toggle('is-active', tab === selected);
+        tab.setAttribute('aria-pressed', tab === selected);
       });
+      let shown = 0;
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !match || shown >= limit;
+        if (!card.hidden) shown++;
+        else card.querySelector('video')?.pause();
+      });
+      window.ScrollTrigger?.refresh();
+    }
+    tabs.forEach(tab => {
+      tab.setAttribute('aria-controls', grid.id);
+      tab.disabled = tab.dataset.filter !== 'all' && !cards.some(card => card.dataset.category === tab.dataset.filter);
+      tab.addEventListener('click', () => applyFilter(tab));
     });
+    if (cards.length) applyFilter(tabs[0]);
   }
 
   /* === RENDER WORKS FROM ASSETS === */
+  const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
   function renderWorks() {
     const previewGrid = document.getElementById('showreel-grid');
     const fullGrid = document.getElementById('works-full-grid');
     const featuredCase = document.getElementById('featured-case');
-    const works = A.works || [];
+    const works = Array.isArray(A.works)
+      ? A.works.filter(w => w && [w.poster, w.video, w.src].some(src => typeof src === 'string' && src.trim()))
+      : [];
+    const tabsEls = [document.getElementById('showreel-tabs'), document.getElementById('works-tabs')].filter(Boolean);
+    tabsEls.forEach(t => { t.style.display = works.length ? 'flex' : 'none'; });
+
     // OG Buda featured case
     if (featuredCase && A.ogBuda && A.ogBuda.video) {
       const og = A.ogBuda;
@@ -821,34 +899,29 @@
         });
       }
     } else if (featuredCase) { featuredCase.innerHTML = ''; }
-    function renderGrid(grid, limit) {
+    function renderGrid(grid) {
       if (!grid) return;
       if (!works.length) {
-        if (!grid.querySelector('.showreel-placeholder')) {
-          grid.innerHTML = `<div class="showreel-placeholder reveal"><div class="section-label">COMING SOON</div><p>Портфолио пополняется. Здесь будут кейсы: клипы, промо, AI-образы артистов.</p></div>`;
-        }
+        grid.innerHTML = `<div class="showreel-placeholder reveal is-visible"><div class="section-label">СКОРО</div><p>Кейсы обновляются</p></div>`;
         return;
       }
-      const subset = limit ? works.slice(0, limit) : works;
-      grid.innerHTML = subset.map(w => {
-        const catMap = { 'Клипы': 'clips', 'Промо': 'promo', 'AI-образы': 'aifaces', 'Сцена': 'scene' };
-        const cat = catMap[w.tag] || 'all';
-        if (w.type === 'video') {
-          return `<div class="showreel-card" data-category="${cat}">
-            <video src="${w.src}" muted loop playsinline preload="metadata" ${w.poster ? `poster="${w.poster}"` : ''}></video>
-            <div class="showreel-card__play"><span>▶</span></div>
-            <div class="showreel-card__overlay"><span>${w.tag || ''}</span><p>${w.title || ''}</p></div>
-          </div>`;
-        } else {
-          return `<div class="showreel-card" data-category="${cat}">
-            <img src="${w.src}" alt="${w.title || 'Work'}" loading="lazy" />
-            <div class="showreel-card__overlay"><span>${w.tag || ''}</span><p>${w.title || ''}</p></div>
-          </div>`;
-        }
+      grid.innerHTML = works.map(w => {
+        const cat = esc(w.category || w.tag || 'all');
+        const title = esc(w.title);
+        const videoSrc = w.video?.trim() || (w.type === 'video' ? w.src?.trim() : '');
+        const posterSrc = w.poster?.trim() || (w.type !== 'video' ? w.src?.trim() : '');
+        const mediaHtml = posterSrc
+          ? `<img src="${esc(posterSrc)}" alt="${title || 'Кейс'}" loading="lazy" />`
+          : (videoSrc ? `<video src="${esc(videoSrc)}" muted loop playsinline preload="metadata"></video>` : '');
+        return `<div class="showreel-card" role="button" tabindex="0" aria-haspopup="dialog" data-category="${cat}"${videoSrc ? ` data-video="${esc(videoSrc)}"` : ''}>
+          ${mediaHtml}
+          ${videoSrc ? '<div class="showreel-card__play"><span>▶</span></div>' : ''}
+          <div class="showreel-card__overlay"><span>${cat !== 'all' ? cat : ''}</span><p>${title}</p></div>
+        </div>`;
       }).join('');
     }
-    renderGrid(previewGrid, 6);
-    renderGrid(fullGrid, null);
+    renderGrid(previewGrid);
+    renderGrid(fullGrid);
 
     // Google Drive previews from assets.js (Task 4)
     document.querySelectorAll('.drive-card').forEach(el => {
@@ -856,18 +929,57 @@
       const previewUrl = isPhoto ? A.portfolioLinks?.photo?.preview : A.portfolioLinks?.video?.preview;
       if (previewUrl) {
         const previewEl = el.querySelector('.drive-card__preview');
-        if (previewEl) {
-          previewEl.style.backgroundImage = `url(${previewUrl})`;
+        if (previewEl && !previewEl.querySelector('img')) {
+          const img = document.createElement('img');
+          img.src = previewUrl;
+          img.alt = isPhoto ? 'Фото архив' : 'Видео архив';
+          img.loading = 'lazy';
+          previewEl.insertBefore(img, previewEl.firstChild);
         }
       }
     });
+  }
+
+  /* === RENDER REVIEWS FROM ASSETS === */
+  function renderReviews() {
+    const section = document.getElementById('reviews');
+    const divider = document.getElementById('reviews-divider');
+    const slider = document.getElementById('reviews-slider');
+    if (!section || !slider) return;
+    const reviews = Array.isArray(A.reviews) ? A.reviews.filter(r => r?.name?.trim() && r.text?.trim()) : [];
+    if (!reviews.length) {
+      section.style.display = 'none';
+      if (divider) divider.style.display = 'none';
+      return;
+    }
+    section.style.display = '';
+    if (divider) divider.style.display = '';
+    slider.innerHTML = reviews.map(r => {
+      const name = String(r.name || '').trim();
+      const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+      const avatarHtml = r.avatar?.trim()
+        ? `<img class="review-card__avatar" src="${esc(r.avatar)}" alt="${esc(name)}" loading="lazy" />`
+        : `<div class="review-card__avatar review-card__avatar--initials" aria-hidden="true">${esc(initials)}</div>`;
+      const sourceHtml = r.source ? `<div class="review-card__source">${esc(r.source)}</div>` : '';
+      return `<article class="review-card">
+        <div class="review-card__header">
+          ${avatarHtml}
+          <div>
+            <div class="review-card__name">${esc(name)}</div>
+            ${r.role ? `<div class="review-card__role">${esc(r.role)}</div>` : ''}
+          </div>
+        </div>
+        <div class="review-card__text">${esc(r.text)}</div>
+        ${sourceHtml}
+      </article>`;
+    }).join('');
   }
 
   /* === RENDER ARSENAL DYNAMIC MEDIA === */
   function renderArsenalDynamic() {
     const grid = document.getElementById('arsenal-dynamic-grid');
     if (!grid) return;
-    const media = A.arsenalMedia || [];
+    const media = (A.arsenalMedia || []).filter(m => m?.src?.trim());
     if (!media.length) return;
     grid.innerHTML = '<h3 style="grid-column:1/-1;margin-bottom:8px">Дополнительное портфолио</h3>' +
       media.map(m => {
@@ -894,12 +1006,22 @@
 
   /* === FAQ ACCORDION === */
   function initFAQ() {
-    document.querySelectorAll('.faq-q').forEach(btn => {
+    const questions = document.querySelectorAll('.faq-q');
+    function toggleQuestion(btn, open) {
+      btn.parentElement.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open);
+      btn.nextElementSibling.inert = !open;
+    }
+    questions.forEach((btn, i) => {
+      const answer = btn.nextElementSibling;
+      btn.id = 'faq-question-' + i;
+      answer.id = 'faq-answer-' + i;
+      btn.setAttribute('aria-controls', answer.id);
+      answer.setAttribute('aria-labelledby', btn.id);
+      toggleQuestion(btn, false);
       btn.addEventListener('click', () => {
-        const item = btn.parentElement;
-        const isOpen = item.classList.contains('is-open');
-        document.querySelectorAll('.faq-item.is-open').forEach(i => { i.classList.remove('is-open'); i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false'); });
-        if (!isOpen) { item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+        const expand = btn.getAttribute('aria-expanded') !== 'true';
+        questions.forEach(q => toggleQuestion(q, q === btn && expand));
       });
     });
   }
@@ -909,8 +1031,10 @@
     const lb = document.getElementById('photo-lightbox');
     if (!lb) return;
     const lbClose = lb.querySelector('.photo-lightbox__close');
-    const lbImg = lb.querySelector('img');
+    let opener;
     function openLightbox(src, isVideo, withSound) {
+      if (!src) return;
+      let lbImg = lb.querySelector('img');
       if (isVideo) {
         let vid = lb.querySelector('video');
         if (lbImg) lbImg.style.display = 'none';
@@ -918,12 +1042,18 @@
         vid.src = src; vid.muted = !withSound; vid.style.display = 'block'; vid.play().catch(() => {});
       } else {
         let vid = lb.querySelector('video'); if (vid) { vid.pause(); vid.style.display = 'none'; }
-        if (lbImg) { lbImg.src = src; lbImg.style.display = 'block'; }
+        if (!lbImg) { lbImg = document.createElement('img'); lbImg.alt = ''; lb.insertBefore(lbImg, lbClose?.nextSibling); }
+        lbImg.src = src; lbImg.style.display = 'block';
       }
       lb.classList.add('is-open'); document.body.style.overflow = 'hidden';
+      lbClose?.focus({ preventScroll: true });
     }
     function closeLightbox() {
-      lb.classList.remove('is-open'); document.body.style.overflow = '';
+      if (!lb.classList.contains('is-open')) return;
+      lb.classList.remove('is-open');
+      document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+      opener = null;
       let vid = lb.querySelector('video'); if (vid) { vid.pause(); vid.style.display = 'none'; }
     }
     if (lbClose) lbClose.addEventListener('click', closeLightbox);
@@ -945,9 +1075,13 @@
     });
     document.querySelectorAll('.showreel-card').forEach(card => {
       card.addEventListener('click', () => {
+        opener = card;
+        const videoAttr = card.dataset.video;
         const vid = card.querySelector('video');
         const img = card.querySelector('img');
-        if (vid) openLightbox(vid.src, true, true);
+        vid?.pause();
+        if (videoAttr) openLightbox(videoAttr, true, true);
+        else if (vid) openLightbox(vid.src, true, true);
         else if (img) openLightbox(img.src, false, false);
       });
       const vid = card.querySelector('video');
@@ -1003,37 +1137,37 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('.section-head h2').forEach(el => {
-      gsap.from(el, { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 40, opacity: 0, duration: 0.6, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
     gsap.utils.toArray('.process-step').forEach((el, i) => {
-      gsap.from(el, { y: 40, opacity: 0, duration: 0.6, delay: i * 0.12, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 30, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Service cards v2
     gsap.utils.toArray('.service-card-v2').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.5, delay: i * 0.08, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.5, delay: i * 0.08, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Stack rows
     gsap.utils.toArray('.stack-row').forEach((el, i) => {
-      gsap.from(el, { x: -30, opacity: 0, duration: 0.5, delay: i * 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { x: -24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // OFM blocks
     gsap.utils.toArray('.ofm-card, .problem-col, .system-item, .audience-card').forEach((el, i) => {
-      gsap.from(el, { y: 25, opacity: 0, duration: 0.5, delay: i * 0.06, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Drive cards
     gsap.utils.toArray('.drive-card').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.6, delay: i * 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
   }
 
@@ -1042,6 +1176,7 @@
     // Shared across all pages
     initGlobalCanvas();
     initNav();
+    initCardKeyboard();
 
     // index.html specific
     initHeroCanvas();
@@ -1054,6 +1189,7 @@
 
     // Works rendering (index preview + works.html full)
     renderWorks();
+    renderReviews();
 
     // Arsenal page specific
     renderProducts();
