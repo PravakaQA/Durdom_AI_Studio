@@ -31,9 +31,9 @@
         <a href="arsenal.html" class="is-active">Арсенал</a>
         <a href="#arsenal-method">Процесс</a>
         <a href="#arsenal-faq">FAQ</a>
-        <a href="index.html#inquiry">Контакт</a>
+        <a href="#inquiry">Контакт</a>
       </nav>
-      <a href="index.html#inquiry" class="btn btn--primary nav-cta">Обсудить проект</a>
+      <a href="#inquiry" class="btn btn--primary nav-cta">Оставить заявку</a>
       <button class="nav-burger" id="nav-burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Меню">
         <span></span><span></span><span></span>
       </button>
@@ -46,8 +46,8 @@
     <a href="arsenal.html" class="is-active" data-mobile-nav>Арсенал</a>
     <a href="#arsenal-method" data-mobile-nav>Процесс</a>
     <a href="#arsenal-faq" data-mobile-nav>FAQ</a>
-    <a href="index.html#inquiry" data-mobile-nav>Контакт</a>
-    <a href="index.html#inquiry" class="btn btn--primary" data-mobile-nav>Обсудить проект</a>
+    <a href="#inquiry" data-mobile-nav>Контакт</a>
+    <a href="#inquiry" class="btn btn--primary" data-mobile-nav>Оставить заявку</a>
   </nav>
 
   <main>
@@ -309,9 +309,61 @@
         <div class="faq-list reveal" id="arsenal-faq-list">
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Работаете ли с NSFW / OFM?</button><div class="faq-a" role="region"><p>Да, в закрытом формате. Инструменты и связки — в Арсенале (X-MODE, Fansly-связка, верификации). Услуги по NSFW — по запросу. На публичных страницах сайта только SFW-контент.</p></div></div>
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Fansly-связка?</button><div class="faq-a" role="region"><p>Внутренняя система прямого трафика через FYP Fansly — без прогрева инсты и сложных воронок. Быстрый выход на заработок с AI-аватаром.</p></div></div>
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Нужен ли мощный компьютер?</button><div class="faq-a" role="region"><p>Для заказа продакшна — нет, всё делаем мы. Для Арсенала (workflows Animator, X-MODE) нужен GPU: RTX 3090+ или облачный сервер (Vast.ai, RunPod). Для курса по Higgsfield — только браузер.</p></div></div>
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Есть ли возврат?</button><div class="faq-a" role="region"><p>Цифровые продукты возврату не подлежат после получения доступа — это стандарт индустрии. Подробности — в <a href="refund.html" style="color:var(--red)">Refund Policy</a>. Если есть вопрос — всегда можно написать.</p></div></div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Какое железо нужно?</button>
+            <div class="faq-a" role="region"><p>Для воркфлоу — видеокарта от 12 ГБ памяти или облачная GPU (инструкция по аренде внутри, от ~$0.3–0.5/час). Для курсов по Higgsfield — только браузер.</p><p>Конкретные требования смотри в разделе «Где запускается» в карточке инструмента. Для Animator и X-MODE они выше.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Когда будет первый результат?</button>
+            <div class="faq-a" role="region"><p>Обычно в день покупки: запуск по инструкции занимает 30–60 минут.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Есть ли обновления?</button>
+            <div class="faq-a" role="region"><p>Да, доступ навсегда. Новые версии приходят в канал продукта.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Можно ли вернуть деньги?</button>
+            <div class="faq-a" role="region"><p>Цифровые товары возврату не подлежат после выдачи доступа (см. <a href="refund.html">Refund Policy</a>). Если что-то не запускается, поможем в чате.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Это легально?</button>
+            <div class="faq-a" role="region"><p>Да. Мы работаем в правилах площадок: AI-контент помечается как AI, реальных людей не используем.</p></div>
+          </div>
         </div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+    <section id="inquiry">
+      <div class="container inquiry-grid">
+        <div class="inquiry-info">
+          <div class="section-label">07 · Заявка</div>
+          <h2>Подобрать инструмент</h2>
+          <p>Расскажи, какой контент хочешь делать и что уже пробовал. Поможем выбрать инструмент или тариф.</p>
+          <a class="btn btn--secondary" href="https://t.me/Pravaka" target="_blank" rel="noopener">Обсудить в Telegram</a>
+        </div>
+        <form class="lead-form" id="inquiry-form">
+          <label>Имя<input name="name" id="inq-name" placeholder="Как к тебе обращаться?" autocomplete="name" required /></label>
+          <label>Telegram / контакт<input name="telegram" id="inq-telegram" placeholder="@username или другой контакт" required /></label>
+          <label>Что интересно?
+            <select name="product" id="inq-product" required>
+              <option value="">Выбери инструмент или тариф</option>
+              <optgroup id="arsenal-options" label="Инструменты"></optgroup>
+              <optgroup label="Тарифы">
+                <option>Приватка</option>
+                <option>Старт под ключ</option>
+                <option>Ведение</option>
+              </optgroup>
+              <optgroup label="Услуги Арсенала">
+                <option>Верификации</option>
+                <option>Консультация</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Сообщение<textarea name="message" id="inq-message" rows="4" placeholder="Опиши задачу или задай вопрос"></textarea></label>
+          <button class="btn btn--primary btn--full" id="inquiry-submit" type="submit"><span id="submit-text">Отправить заявку</span></button>
+          <div id="form-status" class="form-status" role="status"></div>
+        </form>
       </div>
     </section>
 

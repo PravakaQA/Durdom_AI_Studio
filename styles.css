@@ -1635,3 +1635,13 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   #ofm-system .system-item__icon { width: 44px; height: 44px; }
   .page-arsenal main h2 { overflow-wrap: anywhere; }
 }
+
+#arsenal-faq-list { max-width: 100%; }
+#arsenal-faq-list .faq-a p { max-width: 80ch; }
+#arsenal-faq-list .faq-a a { text-decoration: underline; color: var(--ink); }
+.page-arsenal .lead-form, .page-arsenal .inquiry-info { min-width: 0; }
+.page-arsenal .lead-form :is(input, textarea, select) { width: 100%; min-width: 0; font-size: 16px; }
+.page-arsenal #inq-product { appearance: auto; text-overflow: ellipsis; }
+@media (min-width: 769px) {
+  #product-grid .product-card__price:not(:has(+ .pack-access)) { margin-bottom: 42px; }
+}

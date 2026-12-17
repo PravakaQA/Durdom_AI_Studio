@@ -664,6 +664,14 @@
   function renderProducts() {
     const grid = document.getElementById('product-grid');
     if (!grid) return;
+    const options = document.getElementById('arsenal-options');
+    if (options) {
+      options.replaceChildren(...productOrder.map(id => {
+        const { title } = products[id];
+        const soon = A.products?.[id]?.available === false;
+        return new Option(soon ? title + ' · Скоро' : title, title);
+      }));
+    }
     grid.innerHTML = productOrder.map(id => {
       const p = products[id];
       if (!p) return '';
