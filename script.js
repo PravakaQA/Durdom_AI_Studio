@@ -470,10 +470,10 @@
     });
   }
 
-  function initStudioStats() {
-    const section = document.getElementById('studio-stats');
-    if (!section || !Array.isArray(A.studioStats)) return;
-    const stats = A.studioStats.filter(stat => Number.isFinite(stat?.value) && stat.label?.trim());
+  function initStudioStats(id = 'studio-stats', items = A.studioStats) {
+    const section = document.getElementById(id);
+    if (!section || !Array.isArray(items)) return;
+    const stats = items.filter(stat => Number.isFinite(stat?.value) && stat.label?.trim());
     if (!stats.length) return;
 
     const list = section.querySelector('dl');
@@ -575,6 +575,7 @@
   function productArtwork(id) {
     const designs = {
       mini_higgsfield: ['Higgsfield', 4, 1],
+      animator1: ['Animator V1', 3, 1],
       prompt_pack_cinema: ['Cinema', 7, 0],
       prompt_pack_product: ['Product', 2, 2],
       mini_blender_ai: ['Blender + AI', 3, 3],
@@ -591,6 +592,73 @@
       <svg viewBox="0 0 360 220" stroke-width=".75" fill="none">${lines}</svg>
       <strong>${label}</strong>
     </div>`;
+  }
+
+  // One static wireframe. Depth sorting keeps the front loops opaque at crossings.
+  function drawWorkflowArt() {
+    const canvas = document.getElementById('workflow-art');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const { sin, cos, PI } = Math;
+    const tau = PI * 2;
+    const point = t => [
+      2 * cos(2*t) + .93 * sin(t),
+      2 * sin(2*t) + .93 * cos(t),
+      1.18 * sin(3*t)
+    ];
+    const rows = [];
+    for (let i = 0; i < 280; i++) {
+      const t = tau * i / 280;
+      const [x,y,z] = point(t);
+      const [nx,ny,nz] = point(t + .001);
+      const azimuth = Math.atan2(ny-y, nx-x);
+      const tilt = Math.atan2(nz-z, Math.hypot(nx-x, ny-y));
+      const ring = [];
+      for (let j = 0; j < 48; j++) {
+        const a = tau * j / 48;
+        const u = .71 * cos(a), v = .71 * sin(a);
+        ring.push([
+          x - u * sin(azimuth) - v * sin(tilt) * cos(azimuth),
+          y + u * cos(azimuth) - v * sin(tilt) * sin(azimuth),
+          z + v * cos(tilt)
+        ]);
+      }
+      rows.push(ring);
+    }
+    ctx.translate(550, 505);
+    ctx.scale(141, 141);
+    ctx.rotate(-.4);
+    ctx.lineJoin = 'round';
+    const faces = [];
+    rows.forEach((ring, i) => {
+      const next = rows[(i+1) % rows.length];
+      ring.forEach((a,j) => {
+        const k = (j+1) % ring.length;
+        const b = ring[k], c = next[k], d = next[j];
+        faces.push({ a,b,c,d, z: (a[2]+c[2])/2, i,j });
+      });
+    });
+    faces.sort((a,b) => a.z - b.z);
+    for (const {a,b,c,d,z,i,j} of faces) {
+      const light = Math.max(.08, (z + 2) / 4);
+      const highlight = Math.pow((1+cos(j * tau / 12 + i * tau / 140))/2, 5);
+      const red = i < 91 || (i > 179 && i < 195);
+      const shine = light * (0.36 + .64 * highlight);
+      ctx.beginPath();
+      ctx.moveTo(a[0],a[1]);
+      ctx.lineTo(b[0],b[1]);
+      ctx.lineTo(c[0],c[1]);
+      ctx.lineTo(d[0],d[1]);
+      ctx.closePath();
+      ctx.fillStyle = red ? '#260709' : '#0b0b10';
+      ctx.fill();
+      ctx.lineWidth = red ? .014 : .009;
+      ctx.strokeStyle = red
+        ? `rgb(${90+180*light},${60*shine},${82*shine})`
+        : `rgb(${245*shine},${246*shine},${255*shine})`;
+      ctx.stroke();
+    }
   }
 
   function renderProducts() {
@@ -1292,6 +1360,33 @@
   }
 
   /* === RENDER ARSENAL DYNAMIC MEDIA === */
+  function renderArsenalGallery() {
+    const gallery = A.arsenalGallery;
+    if (!gallery) return;
+    for (const kind of ['photos', 'videos']) {
+      const video = kind === 'videos';
+      const grid = document.getElementById(video ? 'arsenal-video-grid' : 'arsenal-media-grid');
+      if (!grid) continue;
+      const sources = (gallery[kind] || []).filter(src => src?.trim());
+      grid.parentElement.hidden = !sources.length;
+      grid.innerHTML = sources.map((src, i) => {
+        const label = video ? 'Animator' : 'X-MODE';
+        const media = video
+          ? `<video src="${esc(src)}" muted loop playsinline preload="none"></video><span class="play-icon" aria-hidden="true">▶</span>`
+          : `<img src="${esc(src)}" alt="${label}" loading="lazy" />`;
+        return `<button type="button" class="nsfw-card nsfw-blur${video ? ' video-card' : ''}" aria-label="Показать ${label} ${i+1}, 18+" aria-expanded="false">
+          ${media}
+          <span class="nsfw-overlay" aria-hidden="true">
+            <svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12Z"/><circle cx="12" cy="12" r="3"/><path d="M2 2l20 20"/>
+            </svg>
+            <span>NSFW 18+</span>
+          </span><b>${label}</b>
+        </button>`;
+      }).join('');
+    }
+  }
+
   function renderArsenalDynamic() {
     const grid = document.getElementById('arsenal-dynamic-grid');
     if (!grid) return;
@@ -1368,6 +1463,10 @@
       if (!lb.classList.contains('is-open')) return;
       lb.classList.remove('is-open');
       document.body.style.overflow = '';
+      if (opener?.matches('.nsfw-blur')) {
+        opener.classList.remove('revealed');
+        opener.setAttribute('aria-expanded', 'false');
+      }
       opener?.focus({ preventScroll: true });
       opener = null;
       let vid = lb.querySelector('video'); if (vid) { vid.pause(); vid.style.display = 'none'; }
@@ -1377,7 +1476,15 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
     document.querySelectorAll('.nsfw-blur').forEach(card => {
       card.addEventListener('click', () => {
-        if (!card.classList.contains('revealed')) { card.classList.add('revealed'); return; }
+        opener = card;
+        if (!card.classList.contains('revealed')) {
+          card.classList.add('revealed');
+          card.setAttribute('aria-expanded', 'true');
+          if (card.matches('.video-card')) openLightbox(card.querySelector('video').src, true, false);
+          return;
+        }
+        const vid = card.querySelector('video');
+        if (vid) { vid.pause(); openLightbox(vid.src, true, false); return; }
         const img = card.querySelector('img');
         if (img) openLightbox(img.src, false, false);
       });
@@ -1385,9 +1492,15 @@
     document.querySelectorAll('.video-card').forEach(card => {
       const video = card.querySelector('video');
       if (!video) return;
-      card.addEventListener('mouseenter', () => { video.play().catch(() => {}); card.classList.add('is-playing'); });
+      card.addEventListener('mouseenter', () => {
+        if (card.matches('.nsfw-blur:not(.revealed)') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        video.play().catch(() => {});
+        card.classList.add('is-playing');
+      });
       card.addEventListener('mouseleave', () => { video.pause(); card.classList.remove('is-playing'); });
-      card.addEventListener('click', () => { openLightbox(video.src, true, false); });
+      if (!card.classList.contains('nsfw-blur')) {
+        card.addEventListener('click', () => { opener = card; openLightbox(video.src, true, false); });
+      }
     });
     document.querySelectorAll('.showreel-card').forEach(card => {
       card.addEventListener('click', () => {
@@ -1453,6 +1566,7 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('.section-head h2').forEach(el => {
+      if (el.id === 'tools-heading') return;
       gsap.from(el, { y: 40, opacity: 0, duration: 0.6, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
@@ -1511,8 +1625,11 @@
     renderReviews();
 
     // Arsenal page specific
+    drawWorkflowArt();
+    initStudioStats('arsenal-stats', A.arsenalStats);
     renderProducts();
     initModal();
+    renderArsenalGallery();
     renderArsenalDynamic();
 
     // Shared interactive
