@@ -333,6 +333,10 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
 .stack-row__items { font-size: 15px; color: var(--muted); line-height: 1.6; }
 
 /* === 14. ARSENAL === */
+@media (max-width: 374px) {
+  #arsenal .section-head h2 { font-size: calc((100vw - 48px) / 10.3); }
+  #ofm-system .audience-card { padding: 20px; }
+}
 .product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .product-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; cursor: pointer; transition: all .4s var(--ease); display: flex; flex-direction: column; }
 .product-card:hover { border-color: var(--red); transform: translateY(-4px); box-shadow: 0 0 28px var(--red-glow); }
