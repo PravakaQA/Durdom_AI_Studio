@@ -435,8 +435,10 @@
     section.hidden = false;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reduced.matches) return;
+    counters.forEach(update => update(0));
+    // The first screen can end exactly on the viewport edge before any scrolling.
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+      if (entry.intersectionRatio < 0.1) return;
       observer.disconnect();
       const start = performance.now();
       function count(time) {
@@ -445,7 +447,7 @@
         if (t < 1) requestAnimationFrame(count);
       }
       count(start);
-    });
+    }, { threshold: 0.1 });
     observer.observe(section);
   }
 
