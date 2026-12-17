@@ -46,6 +46,7 @@ p { max-width: 65ch; }
 
 /* === 4. LAYOUT === */
 .container { width: min(var(--container), 100%); margin: 0 auto; padding: 0 48px; }
+section[id] { scroll-margin-top: 88px; }
 section { padding: 96px 0; position: relative; }
 .section-head { margin-bottom: 64px; }
 .section-head p { margin-top: 16px; max-width: 600px; }
@@ -378,7 +379,13 @@ section { padding: 96px 0; position: relative; }
   .container { padding: 0 32px; }
   section { padding: 72px 0; }
   .nav-links, .nav-cta { display: none; }
-  .nav-burger { display: flex; }
+  .site-nav { padding: 12px 0; }
+  .nav-burger { display: flex; width: 44px; height: 44px; padding: 6px; justify-content: center; }
+  .nav-logo, .btn, .mobile-menu a { min-height: 44px; }
+  .mobile-menu { overflow-y: auto; gap: 12px; }
+  .mobile-menu a { display: flex; align-items: center; }
+  .mobile-menu .btn { white-space: normal; text-align: center; }
+  section[id] { scroll-margin-top: 72px; }
   .services-grid { grid-template-columns: repeat(2, 1fr); }
   .product-grid { grid-template-columns: repeat(2, 1fr); }
   .showreel-grid { grid-template-columns: repeat(2, 1fr); }

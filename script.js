@@ -382,6 +382,7 @@
         const open = mobileMenu.classList.toggle('is-open');
         burger.classList.toggle('is-open', open);
         mobileMenu.setAttribute('aria-hidden', !open);
+        burger.setAttribute('aria-expanded', open);
         document.body.style.overflow = open ? 'hidden' : '';
       });
       mobileMenu.querySelectorAll('[data-mobile-nav]').forEach(a => {
@@ -389,6 +390,7 @@
           mobileMenu.classList.remove('is-open');
           burger.classList.remove('is-open');
           mobileMenu.setAttribute('aria-hidden', 'true');
+          burger.setAttribute('aria-expanded', 'false');
           document.body.style.overflow = '';
         });
       });
@@ -989,12 +991,22 @@
 
   /* === FAQ ACCORDION === */
   function initFAQ() {
-    document.querySelectorAll('.faq-q').forEach(btn => {
+    const questions = document.querySelectorAll('.faq-q');
+    function toggleQuestion(btn, open) {
+      btn.parentElement.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open);
+      btn.nextElementSibling.inert = !open;
+    }
+    questions.forEach((btn, i) => {
+      const answer = btn.nextElementSibling;
+      btn.id = 'faq-question-' + i;
+      answer.id = 'faq-answer-' + i;
+      btn.setAttribute('aria-controls', answer.id);
+      answer.setAttribute('aria-labelledby', btn.id);
+      toggleQuestion(btn, false);
       btn.addEventListener('click', () => {
-        const item = btn.parentElement;
-        const isOpen = item.classList.contains('is-open');
-        document.querySelectorAll('.faq-item.is-open').forEach(i => { i.classList.remove('is-open'); i.querySelector('.faq-q')?.setAttribute('aria-expanded', 'false'); });
-        if (!isOpen) { item.classList.add('is-open'); btn.setAttribute('aria-expanded', 'true'); }
+        const expand = btn.getAttribute('aria-expanded') !== 'true';
+        questions.forEach(q => toggleQuestion(q, q === btn && expand));
       });
     });
   }
