@@ -1,12 +1,12 @@
 // DURDOM AI STUDIO — единый конфиг медиа.
-// Впиши сюда свои ссылки (Cloudinary) и пути. Пустые поля покажут "COMING SOON".
+// Впиши сюда свои ссылки (Cloudinary) и пути. Пустые слоты скрываются, для работ есть заглушка.
 window.DURDOM_ASSETS = {
   heroVideo:    "https://res.cloudinary.com/dxrureyha/video/upload/v1784269945/IMG_8949_oefkrw.mp4", // презентационное видео для hero (loop, muted) — Cloudinary URL
-  heroPoster:   "/img/hero-poster.jpg",     // первый кадр hero-видео
+  heroPoster:   "https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg", // Кадр из heroVideo, 3-я секунда. При смене видео обновить и постер.
   presentation: "",                         // полный шоурил СО ЗВУКОМ (для полноэкранного оверлея)
 
   // Featured-кейс OG Buda (вертикаль, звук по клику)
-  ogBuda: { video: "", poster: "/img/ogbuda-poster.jpg", vertical: true, sound: true, title: "OG Buda — Dark Fantasy" },
+  ogBuda: { video: "", poster: "", vertical: true, sound: true, title: "OG Buda — Dark Fantasy" },
 
   // Портфолио AI Studio (главная + works.html).
   // Формат: { title: "Название", category: "Авто|Продукт|Фэшн|Игры|Фасады|Кино", poster: "путь к постеру", video: "Cloudinary URL видео" }

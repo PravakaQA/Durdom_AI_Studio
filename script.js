@@ -411,7 +411,7 @@
       const oldStr = p.oldPrice ? `<s>$${p.oldPrice}</s>` : '';
       return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
-          <img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />
+          ${p.coverImage ? `<img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />` : ''}
           <div class="product-card__badges">${badges}</div>
         </div>
         <div class="product-card__body">
@@ -928,7 +928,7 @@
     const divider = document.getElementById('reviews-divider');
     const slider = document.getElementById('reviews-slider');
     if (!section || !slider) return;
-    const reviews = Array.isArray(A.reviews) ? A.reviews : [];
+    const reviews = Array.isArray(A.reviews) ? A.reviews.filter(r => r?.name?.trim() && r.text?.trim()) : [];
     if (!reviews.length) {
       section.style.display = 'none';
       if (divider) divider.style.display = 'none';
@@ -940,7 +940,7 @@
     slider.innerHTML = reviews.map(r => {
       const name = String(r.name || '').trim();
       const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || '?';
-      const avatarHtml = r.avatar
+      const avatarHtml = r.avatar?.trim()
         ? `<img class="review-card__avatar" src="${esc(r.avatar)}" alt="${esc(name)}" loading="lazy" />`
         : `<div class="review-card__avatar review-card__avatar--initials" aria-hidden="true">${esc(initials)}</div>`;
       const sourceHtml = r.source ? `<div class="review-card__source">${esc(r.source)}</div>` : '';
@@ -962,7 +962,7 @@
   function renderArsenalDynamic() {
     const grid = document.getElementById('arsenal-dynamic-grid');
     if (!grid) return;
-    const media = A.arsenalMedia || [];
+    const media = (A.arsenalMedia || []).filter(m => m?.src?.trim());
     if (!media.length) return;
     grid.innerHTML = '<h3 style="grid-column:1/-1;margin-bottom:8px">Дополнительное портфолио</h3>' +
       media.map(m => {
