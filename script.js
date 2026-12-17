@@ -543,7 +543,7 @@
     grid.innerHTML = productOrder.map(id => {
       const p = products[id];
       if (!p) return '';
-      const { cover, available } = A.products?.[id] || {};
+      const { cover, available, loop } = A.products?.[id] || {};
       const labels = available === false ? p.badges.filter(b => b !== 'SALE') : p.badges;
       const badges = labels.map(b => `<span class="badge badge--${b.toLowerCase().replace('+','')}">${b}</span>`).join('');
       const tags = p.tags.slice(0, 4).map(t => `<span class="product-card__tag">${t}</span>`).join('');
@@ -552,6 +552,8 @@
       return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
           ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : ''}
+          ${loop?.trim() ? `<video class="product-loop" data-src="${esc(loop.trim())}" muted loop playsinline preload="none" ${cover ? `poster="${esc(cover)}"` : ''} aria-hidden="true"></video>
+            <span class="workflow-badge">LIVE WORKFLOW</span>` : ''}
           <div class="product-card__badges">
             ${available === false ? '<span class="badge badge--soon">Скоро</span>' : ''}
             ${badges}
@@ -566,6 +568,48 @@
         </div>
       </article>`;
     }).join('');
+  }
+
+  function initProductLoops() {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const visible = new Set();
+    let covered = false;
+
+    function sync(video) {
+      if (covered || document.hidden || reduced.matches || !visible.has(video)) {
+        video.pause();
+        return;
+      }
+      if (!video.hasAttribute('src')) video.src = video.dataset.src;
+      video.play().catch(() => {}); // The cover stays visible if autoplay is blocked.
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (isIntersecting) visible.add(target);
+        else visible.delete(target);
+        sync(target);
+      }
+    });
+
+    document.querySelectorAll('#product-grid video[data-src]').forEach(video => {
+      const cover = video.parentElement;
+      video.addEventListener('playing', () => cover.classList.add('is-live'));
+      video.addEventListener('pause', () => cover.classList.remove('is-live'));
+      video.addEventListener('error', () => {
+        cover.classList.remove('is-live');
+        observer.unobserve(video);
+        visible.delete(video);
+      });
+      observer.observe(video);
+    });
+    const refresh = () => visible.forEach(sync);
+    reduced.addEventListener('change', refresh);
+    document.addEventListener('visibilitychange', refresh);
+    return open => {
+      covered = open;
+      refresh();
+    };
   }
 
   function setModalCover(cover, src) {
@@ -621,7 +665,11 @@
     const modal = document.getElementById('product-modal');
     if (!modal) return;
     let opener;
-    const close = () => hideCardModal(modal, opener);
+    const coverGrid = initProductLoops();
+    const close = () => {
+      hideCardModal(modal, opener);
+      coverGrid(false);
+    };
     function openProduct(id) {
       const p = products[id];
       if (!p) return;
@@ -666,6 +714,7 @@
           if (trustBadge) trustBadge.style.display = 'flex';
         }
       }
+      coverGrid(true);
       showCardModal(modal);
     }
     document.addEventListener('click', e => {
