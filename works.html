@@ -61,7 +61,7 @@
           <p>Кейсы, клипы, промо и AI-образы. Только SFW-контент.</p>
         </div>
 
-        <div class="showreel-tabs" id="works-tabs" style="display:none">
+        <div class="showreel-tabs" role="group" aria-label="Категории работ" id="works-tabs" style="display:none">
           <button class="showreel-tab is-active" type="button" data-filter="all">Все</button>
           <button class="showreel-tab" type="button" data-filter="Авто">Авто</button>
           <button class="showreel-tab" type="button" data-filter="Продукт">Продукт</button>
@@ -159,7 +159,7 @@
   </footer>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button></div>
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы"><button class="photo-lightbox__close" aria-label="Закрыть">×</button></div>
 
   <!-- ========== SCRIPTS ========== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>

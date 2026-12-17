@@ -439,7 +439,7 @@
 
   function initCardKeyboard() {
     document.addEventListener('keydown', e => {
-      if (!e.target.matches('.product-card, .showreel-card')) return;
+      if (!e.target.matches?.('.product-card, .showreel-card')) return;
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         if (!e.repeat) e.target.click();
@@ -827,27 +827,43 @@
   function initShowreelTabs() {
     const tabs = document.querySelectorAll('.showreel-tab');
     if (!tabs.length) return;
-    const grids = [document.getElementById('showreel-grid'), document.getElementById('works-full-grid')].filter(Boolean);
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('is-active'));
-        tab.classList.add('is-active');
-        const filter = tab.dataset.filter;
-        grids.forEach(grid => {
-          grid.querySelectorAll('[data-category]').forEach(c => {
-            c.style.display = (filter === 'all' || c.dataset.category === filter) ? '' : 'none';
-          });
-        });
+    const grid = document.getElementById('showreel-grid') || document.getElementById('works-full-grid');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll('.showreel-card')];
+    const limit = grid.id === 'showreel-grid' ? 6 : Infinity;
+    function applyFilter(selected) {
+      const filter = selected.dataset.filter;
+      tabs.forEach(tab => {
+        tab.classList.toggle('is-active', tab === selected);
+        tab.setAttribute('aria-pressed', tab === selected);
       });
+      let shown = 0;
+      cards.forEach(card => {
+        const match = filter === 'all' || card.dataset.category === filter;
+        card.hidden = !match || shown >= limit;
+        if (!card.hidden) shown++;
+        else card.querySelector('video')?.pause();
+      });
+      window.ScrollTrigger?.refresh();
+    }
+    tabs.forEach(tab => {
+      tab.setAttribute('aria-controls', grid.id);
+      tab.disabled = tab.dataset.filter !== 'all' && !cards.some(card => card.dataset.category === tab.dataset.filter);
+      tab.addEventListener('click', () => applyFilter(tab));
     });
+    if (cards.length) applyFilter(tabs[0]);
   }
 
   /* === RENDER WORKS FROM ASSETS === */
+  const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
   function renderWorks() {
     const previewGrid = document.getElementById('showreel-grid');
     const fullGrid = document.getElementById('works-full-grid');
     const featuredCase = document.getElementById('featured-case');
-    const works = A.works || [];
+    const works = Array.isArray(A.works)
+      ? A.works.filter(w => w && [w.poster, w.video, w.src].some(src => typeof src === 'string' && src.trim()))
+      : [];
     const tabsEls = [document.getElementById('showreel-tabs'), document.getElementById('works-tabs')].filter(Boolean);
     tabsEls.forEach(t => { t.style.display = works.length ? 'flex' : 'none'; });
 
@@ -883,29 +899,29 @@
         });
       }
     } else if (featuredCase) { featuredCase.innerHTML = ''; }
-    function renderGrid(grid, limit) {
+    function renderGrid(grid) {
       if (!grid) return;
       if (!works.length) {
         grid.innerHTML = `<div class="showreel-placeholder reveal is-visible"><div class="section-label">СКОРО</div><p>Кейсы обновляются</p></div>`;
         return;
       }
-      const subset = limit ? works.slice(0, limit) : works;
-      grid.innerHTML = subset.map(w => {
-        const cat = w.category || w.tag || 'all';
-        const videoSrc = w.video || (w.type === 'video' ? w.src : '');
-        const posterSrc = w.poster || (w.type !== 'video' ? w.src : '');
+      grid.innerHTML = works.map(w => {
+        const cat = esc(w.category || w.tag || 'all');
+        const title = esc(w.title);
+        const videoSrc = w.video?.trim() || (w.type === 'video' ? w.src?.trim() : '');
+        const posterSrc = w.poster?.trim() || (w.type !== 'video' ? w.src?.trim() : '');
         const mediaHtml = posterSrc
-          ? `<img src="${posterSrc}" alt="${w.title || 'Кейс'}" loading="lazy" />`
-          : (videoSrc ? `<video src="${videoSrc}" muted loop playsinline preload="metadata"></video>` : '');
-        return `<div class="showreel-card" data-category="${cat}"${videoSrc ? ` data-video="${videoSrc}"` : ''}>
+          ? `<img src="${esc(posterSrc)}" alt="${title || 'Кейс'}" loading="lazy" />`
+          : (videoSrc ? `<video src="${esc(videoSrc)}" muted loop playsinline preload="metadata"></video>` : '');
+        return `<div class="showreel-card" role="button" tabindex="0" aria-haspopup="dialog" data-category="${cat}"${videoSrc ? ` data-video="${esc(videoSrc)}"` : ''}>
           ${mediaHtml}
           ${videoSrc ? '<div class="showreel-card__play"><span>▶</span></div>' : ''}
-          <div class="showreel-card__overlay"><span>${cat !== 'all' ? cat : ''}</span><p>${w.title || ''}</p></div>
+          <div class="showreel-card__overlay"><span>${cat !== 'all' ? cat : ''}</span><p>${title}</p></div>
         </div>`;
       }).join('');
     }
-    renderGrid(previewGrid, 6);
-    renderGrid(fullGrid, null);
+    renderGrid(previewGrid);
+    renderGrid(fullGrid);
 
     // Google Drive previews from assets.js (Task 4)
     document.querySelectorAll('.drive-card').forEach(el => {
@@ -938,7 +954,6 @@
     }
     section.style.display = '';
     if (divider) divider.style.display = '';
-    const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     slider.innerHTML = reviews.map(r => {
       const name = String(r.name || '').trim();
       const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || '?';
@@ -1016,6 +1031,7 @@
     const lb = document.getElementById('photo-lightbox');
     if (!lb) return;
     const lbClose = lb.querySelector('.photo-lightbox__close');
+    let opener;
     function openLightbox(src, isVideo, withSound) {
       if (!src) return;
       let lbImg = lb.querySelector('img');
@@ -1030,9 +1046,14 @@
         lbImg.src = src; lbImg.style.display = 'block';
       }
       lb.classList.add('is-open'); document.body.style.overflow = 'hidden';
+      lbClose?.focus({ preventScroll: true });
     }
     function closeLightbox() {
-      lb.classList.remove('is-open'); document.body.style.overflow = '';
+      if (!lb.classList.contains('is-open')) return;
+      lb.classList.remove('is-open');
+      document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
+      opener = null;
       let vid = lb.querySelector('video'); if (vid) { vid.pause(); vid.style.display = 'none'; }
     }
     if (lbClose) lbClose.addEventListener('click', closeLightbox);
@@ -1054,9 +1075,11 @@
     });
     document.querySelectorAll('.showreel-card').forEach(card => {
       card.addEventListener('click', () => {
+        opener = card;
         const videoAttr = card.dataset.video;
         const vid = card.querySelector('video');
         const img = card.querySelector('img');
+        vid?.pause();
         if (videoAttr) openLightbox(videoAttr, true, true);
         else if (vid) openLightbox(vid.src, true, true);
         else if (img) openLightbox(img.src, false, false);

@@ -152,8 +152,9 @@ section { padding: 96px 0; position: relative; }
 
 /* === 11. SHOWREEL / WORKS === */
 .showreel-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 40px; }
-.showreel-tab { padding: 10px 22px; border-radius: var(--radius-btn); border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; transition: all .3s; }
-.showreel-tab.is-active, .showreel-tab:hover { background: var(--red); color: var(--ink); border-color: var(--red); }
+.showreel-tab { min-height: 44px; padding: 10px 22px; border-radius: var(--radius-btn); border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; font-weight: 500; transition: all .3s; }
+.showreel-tab:disabled { cursor: default; opacity: .6; }
+.showreel-tab.is-active, .showreel-tab:enabled:hover { background: var(--red); color: var(--ink); border-color: var(--red); }
 .showreel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .showreel-card { border-radius: var(--radius-card); overflow: hidden; position: relative; aspect-ratio: 16/9; background: var(--surface); border: 1px solid var(--line); transition: all .4s var(--ease); cursor: pointer; }
 .showreel-card:hover { border-color: var(--red); transform: translateY(-4px); box-shadow: 0 0 28px var(--red-glow); }
@@ -351,7 +352,8 @@ section { padding: 96px 0; position: relative; }
 .photo-lightbox.is-open img { transform: scale(1); }
 .photo-lightbox__close { position: absolute; top: 24px; right: 24px; width: 44px; height: 44px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-radius: 50%; color: #fff; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background .2s; z-index: 10; }
 .photo-lightbox__close:hover { background: rgba(255,255,255,.25); }
-.lightbox-video { max-height: 90vh; aspect-ratio: 9/16; width: auto; border-radius: var(--radius-card); box-shadow: 0 0 60px rgba(0,0,0,.6); background: #000; }
+.photo-lightbox:not(.is-open) { display: none; }
+.lightbox-video { max-height: 90vh; max-height: 90dvh; max-width: 94vw; width: auto; height: auto; border-radius: var(--radius-card); box-shadow: 0 0 60px rgba(0,0,0,.6); background: #000; }
 
 /* === 22. REVEAL === */
 .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease), transform .6s var(--ease); }
