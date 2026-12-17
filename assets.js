@@ -5,6 +5,9 @@ window.DURDOM_ASSETS = {
   heroPoster:   "https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg", // Кадр из heroVideo, 3-я секунда. При смене видео обновить и постер.
   presentation: "",                         // полный шоурил СО ЗВУКОМ (для полноэкранного оверлея)
 
+  showreelLoop: "",    // Cloudinary MP4/WebM, немой луп 10–15 с для портфолио
+  showreelPoster: "",  // Постер лупа 16:9. Если пусто, используется heroPoster.
+
   // Featured-кейс OG Buda (вертикаль, звук по клику)
   ogBuda: { video: "", poster: "", vertical: true, sound: true, title: "OG Buda — Dark Fantasy" },
 

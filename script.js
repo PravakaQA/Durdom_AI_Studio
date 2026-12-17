@@ -347,25 +347,68 @@
     const closeBtn = document.getElementById('showreel-close');
     const video = document.getElementById('showreel-video');
     if (!btn || !overlay || !video) return;
-    function open() {
-      if (A.presentation) {
-        video.src = A.presentation;
-        overlay.classList.add('is-open'); overlay.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        video.play().catch(() => {});
-      } else {
-        document.getElementById('showreel')?.scrollIntoView({ behavior: 'smooth' });
+    const preview = document.getElementById('reel-preview');
+    const loop = preview.querySelector('video');
+    const play = preview.querySelector('button');
+    const hero = document.getElementById('hero-bg-video');
+    const source = A.presentation?.trim();
+    const loopSource = A.showreelLoop?.trim();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let resumeHero = false;
+
+    function syncLoop() {
+      if (!visible || overlay.open || reduced.matches || document.hidden) {
+        loop.pause();
+        return;
       }
+      if (!loop.hasAttribute('src')) loop.src = loopSource;
+      loop.play().catch(() => {});
     }
+
+    if (loopSource) {
+      const poster = A.showreelPoster?.trim() || A.heroPoster;
+      if (poster) loop.poster = poster;
+      preview.hidden = false;
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncLoop();
+      }).observe(preview);
+      reduced.addEventListener('change', syncLoop);
+      document.addEventListener('visibilitychange', syncLoop);
+    }
+
+    if (!source) return;
+    btn.hidden = false;
+    play.hidden = false;
+
+    function open() {
+      if (overlay.open) return;
+      resumeHero = hero && !hero.paused;
+      hero?.pause();
+      loop.pause();
+      video.src = source;
+      video.muted = false;
+      overlay.showModal();
+      video.play().catch(() => {});
+    }
+
     function close() {
-      overlay.classList.remove('is-open'); overlay.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      video.pause(); video.src = '';
+      overlay.close();
     }
+
     btn.addEventListener('click', open);
-    closeBtn?.addEventListener('click', close);
+    play.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('is-open')) close(); });
+    // Native dialog handles Escape, focus confinement and return to the opener.
+    overlay.addEventListener('close', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      if (resumeHero) hero.play().catch(() => {});
+      syncLoop();
+    });
   }
 
   /* === STICKY NAV === */

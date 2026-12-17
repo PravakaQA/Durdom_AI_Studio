@@ -76,7 +76,7 @@
           <p class="sub">AI&#8209;продакшн для артистов и&nbsp;шоу. Сценический визуал, клипы, промо и&nbsp;AI&#8209;образы&nbsp;— от&nbsp;концепта до&nbsp;финала под&nbsp;спеки площадки.</p>
           <div class="cta">
             <a href="#inquiry" class="btn btn-primary">Обсудить проект</a>
-            <button class="btn btn-ghost" id="showreel-play-btn" type="button">Смотреть шоурил</button>
+            <button class="btn btn-ghost" id="showreel-play-btn" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>Смотреть шоурил</button>
           </div>
         </div>
         <!-- Task 5: updated chips -->
@@ -87,10 +87,10 @@
     </section>
 
     <!-- Showreel overlay -->
-    <div class="showreel-overlay" id="showreel-overlay" aria-hidden="true">
-      <button class="showreel-overlay__close" id="showreel-close" aria-label="Закрыть">×</button>
+    <dialog class="showreel-overlay" id="showreel-overlay" aria-label="Шоурил DURDOM AI STUDIO">
+      <button class="showreel-overlay__close" id="showreel-close" type="button" aria-label="Закрыть шоурил" autofocus>×</button>
       <video class="showreel-overlay__video" id="showreel-video" controls playsinline preload="none"></video>
-    </div>
+    </dialog>
 
     <!-- ========== MARQUEE (Task 5) ========== -->
     <div class="marquee" aria-hidden="true">
@@ -167,6 +167,13 @@
           <div class="section-label">03 · РАБОТЫ</div>
           <h2>Портфолио</h2>
           <p>Кейсы, клипы, промо и AI-образы. Только SFW-контент.</p>
+        </div>
+
+        <div class="reel-preview" id="reel-preview" hidden>
+          <video muted loop playsinline preload="none" aria-hidden="true"></video>
+          <button class="reel-preview__play" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>
+            <span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 2 18 10 5 18Z"/></svg>Смотреть шоурил</span>
+          </button>
         </div>
 
         <!-- OG Buda featured -->
