@@ -347,25 +347,136 @@
     const closeBtn = document.getElementById('showreel-close');
     const video = document.getElementById('showreel-video');
     if (!btn || !overlay || !video) return;
-    function open() {
-      if (A.presentation) {
-        video.src = A.presentation;
-        overlay.classList.add('is-open'); overlay.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-        video.play().catch(() => {});
-      } else {
-        document.getElementById('showreel')?.scrollIntoView({ behavior: 'smooth' });
+    const preview = document.getElementById('reel-preview');
+    const loop = preview.querySelector('video');
+    const play = preview.querySelector('button');
+    const hero = document.getElementById('hero-bg-video');
+    const source = A.presentation?.trim();
+    const loopSource = A.showreelLoop?.trim();
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let resumeHero = false;
+
+    function syncLoop() {
+      if (!visible || overlay.open || reduced.matches || document.hidden) {
+        loop.pause();
+        return;
       }
+      if (!loop.hasAttribute('src')) loop.src = loopSource;
+      loop.play().catch(() => {});
     }
+
+    if (loopSource) {
+      const poster = A.showreelPoster?.trim() || A.heroPoster;
+      if (poster) loop.poster = poster;
+      preview.hidden = false;
+      new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        syncLoop();
+      }).observe(preview);
+      reduced.addEventListener('change', syncLoop);
+      document.addEventListener('visibilitychange', syncLoop);
+    }
+
+    if (!source) return;
+    btn.hidden = false;
+    play.hidden = false;
+
+    function open() {
+      if (overlay.open) return;
+      resumeHero = hero && !hero.paused;
+      hero?.pause();
+      loop.pause();
+      video.src = source;
+      video.muted = false;
+      overlay.showModal();
+      video.play().catch(() => {});
+    }
+
     function close() {
-      overlay.classList.remove('is-open'); overlay.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-      video.pause(); video.src = '';
+      overlay.close();
     }
+
     btn.addEventListener('click', open);
-    closeBtn?.addEventListener('click', close);
+    play.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
     overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && overlay.classList.contains('is-open')) close(); });
+    // Native dialog handles Escape, focus confinement and return to the opener.
+    overlay.addEventListener('close', () => {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      if (resumeHero) hero.play().catch(() => {});
+      syncLoop();
+    });
+  }
+
+  function initStudioStats() {
+    const section = document.getElementById('studio-stats');
+    if (!section || !Array.isArray(A.studioStats)) return;
+    const stats = A.studioStats.filter(stat => Number.isFinite(stat?.value) && stat.label?.trim());
+    if (!stats.length) return;
+
+    const list = section.querySelector('dl');
+    const counters = stats.map(({ value, suffix = '', label }) => {
+      const row = document.createElement('div');
+      const caption = document.createElement('dt');
+      const number = document.createElement('dd');
+      const decimals = String(value).split('.')[1]?.length || 0;
+      const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: decimals });
+      caption.textContent = label;
+      number.textContent = format.format(value) + suffix;
+      row.append(caption, number);
+      list.appendChild(row);
+      return progress => {
+        number.textContent = format.format(value * progress) + suffix;
+      };
+    });
+    section.hidden = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
+    counters.forEach(update => update(0));
+    // The first screen can end exactly on the viewport edge before any scrolling.
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.1) return;
+      observer.disconnect();
+      const start = performance.now();
+      function count(time) {
+        const t = reduced.matches ? 1 : Math.min(1, Math.max(0, time - start) / 900);
+        counters.forEach(update => update(1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(count);
+      }
+      count(start);
+    }, { threshold: 0.1 });
+    observer.observe(section);
+  }
+
+  function initHomeScroll() {
+    const bar = document.getElementById('scroll-progress');
+    if (!bar) return;
+    const hero = document.getElementById('hero');
+    const inquiry = document.getElementById('inquiry');
+    const link = document.getElementById('project-link');
+    const nav = document.getElementById('site-nav');
+    let pending = false;
+    function update() {
+      pending = false;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      const afterHero = hero.getBoundingClientRect().bottom <= nav.offsetHeight;
+      const beforeForm = inquiry.getBoundingClientRect().top > window.innerHeight;
+      bar.style.transform = 'scaleX(' + progress + ')';
+      link.hidden = !(afterHero && beforeForm);
+    }
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    new ResizeObserver(schedule).observe(document.body);
+    update();
   }
 
   /* === STICKY NAV === */
@@ -1184,6 +1295,7 @@
     initHeroVideo();
     initHeroMute();
     initShowreelOverlay();
+    initStudioStats();
     renderServices();
     initServiceModal();
 
@@ -1208,6 +1320,7 @@
 
     // Intersection observer reveal AFTER rendering cards
     initReveal();
+    initHomeScroll();
 
     // GSAP after libs loaded
     setTimeout(initGSAP, 100);
