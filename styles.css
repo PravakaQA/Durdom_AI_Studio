@@ -1087,6 +1087,31 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   white-space: nowrap;
 }
 
+#services-grid .product-card { min-width: 0; }
+#services-grid .product-card h3 { line-height: 1.25; }
+.service-contact .product-card__short { display: block; margin-bottom: 20px; }
+.service-contact-price {
+  color: var(--ink);
+  font: 700 clamp(20px, 3vw, 26px)/1.25 var(--font-mono);
+  margin-bottom: 20px;
+}
+#service-modal .modal__content h2 { line-height: 1.12; }
+#inq-product { width: 100%; min-width: 0; }
+@media (min-width: 1025px) {
+  #services-grid [data-service-open="subscription"] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+  [data-service-open="subscription"] .service-cover-bg {
+    height: 100%;
+    min-height: 200px;
+    border: 0;
+    border-right: 1px solid var(--line);
+  }
+  [data-service-open="subscription"] .product-card__body { padding: 28px 32px; }
+}
+
 /* === 39. MODAL PRICING BLOCK === */
 .pricing-label {
   font-family: var(--font-mono) !important;
