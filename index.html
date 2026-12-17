@@ -138,9 +138,11 @@
     <div class="modal" id="service-modal" aria-hidden="true">
       <div class="modal__overlay" data-modal-close></div>
       <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
-        <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+        <div class="modal__bar" data-label="Услуги">
+          <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+        </div>
         <div class="modal__media">
-          <div class="modal__cover" style="background:linear-gradient(135deg,#0a0a0a,#1a0808);display:flex;align-items:center;justify-content:center;min-height:300px">
+          <div class="modal__cover" id="svc-modal-cover">
             <span style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--ink);opacity:.3;text-transform:uppercase">DURDOM</span>
           </div>
         </div>

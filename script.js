@@ -409,7 +409,7 @@
       const tags = p.tags.slice(0, 4).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       const priceStr = p.price === null ? 'По запросу' : (p.price === 0 ? 'FREE' : `$${p.price}`);
       const oldStr = p.oldPrice ? `<s>$${p.oldPrice}</s>` : '';
-      return `<article class="product-card" data-product-open="${p.id}">
+      return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
           <img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />
           <div class="product-card__badges">${badges}</div>
@@ -425,11 +425,60 @@
     }).join('');
   }
 
+  function setModalCover(cover, src) {
+    cover.querySelector('img')?.remove();
+    if (!src) return;
+    const image = new Image();
+    image.className = 'modal__cover-img';
+    image.alt = '';
+    image.src = src;
+    cover.appendChild(image);
+  }
+
+  function initCardKeyboard() {
+    document.addEventListener('keydown', e => {
+      if (!e.target.matches('.product-card, .showreel-card')) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!e.repeat) e.target.click();
+      }
+    });
+    document.querySelectorAll('.modal, .photo-lightbox').forEach(panel => {
+      panel.addEventListener('keydown', e => {
+        if (e.key !== 'Tab') return;
+        const controls = [...panel.querySelectorAll('button:enabled, a[href], select, video[controls]')]
+          .filter(el => el.getClientRects().length);
+        const first = controls[0], last = controls[controls.length - 1];
+        if (e.target === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          (e.shiftKey ? last : first).focus();
+        }
+      });
+    });
+  }
+
+  function hideCardModal(modal, opener) {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    opener?.focus({ preventScroll: true });
+    modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function showCardModal(modal) {
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    modal.querySelector('.modal__dialog').scrollTop = 0;
+    modal.querySelector('.modal__content').scrollTop = 0;
+    modal.querySelector('.modal__close').focus({ preventScroll: true });
+  }
+
   /* === PRODUCT MODAL (Arsenal page) === */
   function initModal() {
     const modal = document.getElementById('product-modal');
     if (!modal) return;
-    const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+    let opener;
+    const close = () => hideCardModal(modal, opener);
     function openProduct(id) {
       const p = products[id];
       if (!p) return;
@@ -444,11 +493,7 @@
       document.getElementById('modal-description').textContent = p.description;
       document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
       document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
-      const img = document.getElementById('modal-cover-img');
-      if (img) {
-        if (p.coverImage) { img.src = p.coverImage; img.alt = p.title; img.style.display = ''; }
-        else { img.removeAttribute('src'); img.style.display = 'none'; }
-      }
+      setModalCover(document.getElementById('modal-cover'), p.coverImage);
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
       if (p.runs) { runsS.style.display = ''; runsP.textContent = p.runs; } else { runsS.style.display = 'none'; }
@@ -472,11 +517,13 @@
           if (trustBadge) trustBadge.style.display = 'flex';
         }
       }
-      modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+      showCardModal(modal);
     }
     document.addEventListener('click', e => {
       const card = e.target.closest('[data-product-open]');
-      if (card) openProduct(card.dataset.productOpen);
+      if (!card) return;
+      opener = card;
+      openProduct(card.dataset.productOpen);
     });
     modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
@@ -530,7 +577,7 @@
       const preview = A.services && A.services[idx] ? A.services[idx].preview : '';
       const imgHtml = preview ? `<img class="service-cover-img" src="${preview}" alt="${s.title}" loading="lazy" />` : '';
       const tags = s.tags.slice(0, 3).map(t => `<span class="product-card__tag">${t}</span>`).join('');
-      return `<article class="product-card" data-service-open="${s.id}">
+      return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-service-open="${s.id}">
         <div class="product-card__cover service-cover-bg">
           ${imgHtml}
           <div class="service-cover-title">${s.cardTitle || s.title}</div>
@@ -550,10 +597,12 @@
   function initServiceModal() {
     const modal = document.getElementById('service-modal');
     if (!modal) return;
-    const close = () => { modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+    let opener;
+    const close = () => hideCardModal(modal, opener);
     function openService(id) {
       const s = services[id];
       if (!s) return;
+      setModalCover(document.getElementById('svc-modal-cover'), A.services?.[serviceOrder.indexOf(id)]?.preview);
       document.getElementById('svc-modal-title').textContent = s.title;
       document.getElementById('svc-modal-description').textContent = s.description;
       document.getElementById('svc-modal-features').innerHTML = s.features.map(f => `<li>${f}</li>`).join('');
@@ -696,9 +745,9 @@
         }
       }
 
-      modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+      showCardModal(modal);
       // GSAP entrance
-      if (typeof gsap !== 'undefined' && window.location.protocol !== 'file:') {
+      if (typeof gsap !== 'undefined' && window.location.protocol !== 'file:' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const dialog = modal.querySelector('.modal__dialog');
         gsap.fromTo(dialog, { scale: 0.92, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'power3.out' });
         gsap.fromTo(modal.querySelectorAll('.modal__section, .modal__content h2, .modal__content .btn'), { y: 20, opacity: 0 }, { y: 0, opacity: 1, stagger: 0.06, duration: 0.4, ease: 'power3.out', delay: 0.15 });
@@ -706,7 +755,9 @@
     }
     document.addEventListener('click', e => {
       const card = e.target.closest('[data-service-open]');
-      if (card) openService(card.dataset.serviceOpen);
+      if (!card) return;
+      opener = card;
+      openService(card.dataset.serviceOpen);
     });
     modal.querySelectorAll('[data-modal-close]').forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('is-open')) close(); });
@@ -1090,6 +1141,7 @@
     // Shared across all pages
     initGlobalCanvas();
     initNav();
+    initCardKeyboard();
 
     // index.html specific
     initHeroCanvas();
