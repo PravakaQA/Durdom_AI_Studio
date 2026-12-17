@@ -660,6 +660,32 @@
     modal.querySelector('.modal__close').focus({ preventScroll: true });
   }
 
+  function showWorkflow(id) {
+    const section = document.getElementById('modal-workflow');
+    section.hidden = id !== 'animator21' && id !== 'xmode';
+    if (section.hidden) return;
+    const demos = A.products?.[id]?.demo;
+    section.querySelectorAll('li').forEach((step, i) => {
+      const src = demos?.[i]?.trim();
+      if (!src) return;
+      const video = document.createElement('video');
+      video.controls = true;
+      video.defaultMuted = true;
+      video.muted = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-label', step.textContent);
+      video.addEventListener('error', () => video.remove());
+      video.addEventListener('play', () => {
+        section.querySelectorAll('video').forEach(other => {
+          if (other !== video) other.pause();
+        });
+      });
+      video.src = src;
+      step.append(video);
+    });
+  }
+
   /* === PRODUCT MODAL (Arsenal page) === */
   function initModal() {
     const modal = document.getElementById('product-modal');
@@ -667,6 +693,10 @@
     let opener;
     const coverGrid = initProductLoops();
     const close = () => {
+      modal.querySelectorAll('#modal-workflow video').forEach(video => {
+        video.pause();
+        video.remove();
+      });
       hideCardModal(modal, opener);
       coverGrid(false);
     };
@@ -687,6 +717,7 @@
       document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
       document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
       setModalCover(document.getElementById('modal-cover'), cover);
+      showWorkflow(id);
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
       if (p.runs) { runsS.style.display = ''; runsP.textContent = p.runs; } else { runsS.style.display = 'none'; }
@@ -695,7 +726,7 @@
       if (p.forWhom) { forS.style.display = ''; forP.textContent = p.forWhom; } else { forS.style.display = 'none'; }
       const accS = document.getElementById('modal-access-section');
       const accP = document.getElementById('modal-access');
-      if (p.access) { accS.style.display = ''; accP.textContent = p.access; } else { accS.style.display = 'none'; }
+      if (p.access && !comingSoon) { accS.style.display = ''; accP.textContent = p.access; } else { accS.style.display = 'none'; }
       const notify = document.getElementById('modal-notify');
       notify.href = TELEGRAM_URL;
       notify.hidden = !comingSoon;
