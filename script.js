@@ -445,7 +445,10 @@
       document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
       document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
       const img = document.getElementById('modal-cover-img');
-      img.src = p.coverImage; img.alt = p.title;
+      if (img) {
+        if (p.coverImage) { img.src = p.coverImage; img.alt = p.title; img.style.display = ''; }
+        else { img.removeAttribute('src'); img.style.display = 'none'; }
+      }
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
       if (p.runs) { runsS.style.display = ''; runsP.textContent = p.runs; } else { runsS.style.display = 'none'; }
@@ -524,9 +527,12 @@
     grid.innerHTML = serviceOrder.map((id, idx) => {
       const s = services[id];
       if (!s) return '';
+      const preview = A.services && A.services[idx] ? A.services[idx].preview : '';
+      const imgHtml = preview ? `<img class="service-cover-img" src="${preview}" alt="${s.title}" loading="lazy" />` : '';
       const tags = s.tags.slice(0, 3).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       return `<article class="product-card" data-service-open="${s.id}">
         <div class="product-card__cover service-cover-bg">
+          ${imgHtml}
           <div class="service-cover-title">${s.cardTitle || s.title}</div>
         </div>
         <div class="product-card__body">
@@ -591,8 +597,8 @@
         } else if (s.id === 'video') {
           html = `
             <div class="duration-selector-wrap" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
-              <label for="duration-select" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
-              <select id="duration-select" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
+              <label for="duration-select-video" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
+              <select id="duration-select-video" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
                 <option value="1">15 сек</option>
                 <option value="2">30 сек</option>
                 <option value="3">45 сек</option>
@@ -629,8 +635,8 @@
         } else if (s.id === 'lipsync') {
           html = `
             <div class="duration-selector-wrap" style="margin-bottom: 20px; display: flex; align-items: center; gap: 12px;">
-              <label for="duration-select" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
-              <select id="duration-select" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
+              <label for="duration-select-lipsync" style="font-family: var(--font-mono); font-size: 12px; color: var(--muted); text-transform: uppercase;">Длительность ролика:</label>
+              <select id="duration-select-lipsync" class="duration-select" style="background: var(--surface); border: 1px solid var(--line); color: var(--ink); padding: 6px 12px; border-radius: 6px; font-family: var(--font-mono);">
                 <option value="1">15 сек</option>
                 <option value="2">30 сек</option>
                 <option value="3">45 сек</option>
@@ -668,7 +674,7 @@
         pricingEl.innerHTML = html;
 
         // Dynamic select updates
-        const select = pricingEl.querySelector('#duration-select');
+        const select = pricingEl.querySelector('.duration-select');
         if (select) {
           select.addEventListener('change', () => {
             const qty = parseInt(select.value, 10) || 1;
@@ -760,7 +766,7 @@
   function initReveal() {
     const obs = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); obs.unobserve(e.target); } });
-    }, { threshold: 0.12 });
+    }, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
   }
 
@@ -789,6 +795,9 @@
     const fullGrid = document.getElementById('works-full-grid');
     const featuredCase = document.getElementById('featured-case');
     const works = A.works || [];
+    const tabsEls = [document.getElementById('showreel-tabs'), document.getElementById('works-tabs')].filter(Boolean);
+    tabsEls.forEach(t => { t.style.display = works.length ? 'flex' : 'none'; });
+
     // OG Buda featured case
     if (featuredCase && A.ogBuda && A.ogBuda.video) {
       const og = A.ogBuda;
@@ -824,27 +833,22 @@
     function renderGrid(grid, limit) {
       if (!grid) return;
       if (!works.length) {
-        if (!grid.querySelector('.showreel-placeholder')) {
-          grid.innerHTML = `<div class="showreel-placeholder reveal"><div class="section-label">COMING SOON</div><p>Портфолио пополняется. Здесь будут кейсы: клипы, промо, AI-образы артистов.</p></div>`;
-        }
+        grid.innerHTML = `<div class="showreel-placeholder reveal is-visible"><div class="section-label">СКОРО</div><p>Кейсы обновляются</p></div>`;
         return;
       }
       const subset = limit ? works.slice(0, limit) : works;
       grid.innerHTML = subset.map(w => {
-        const catMap = { 'Клипы': 'clips', 'Промо': 'promo', 'AI-образы': 'aifaces', 'Сцена': 'scene' };
-        const cat = catMap[w.tag] || 'all';
-        if (w.type === 'video') {
-          return `<div class="showreel-card" data-category="${cat}">
-            <video src="${w.src}" muted loop playsinline preload="metadata" ${w.poster ? `poster="${w.poster}"` : ''}></video>
-            <div class="showreel-card__play"><span>▶</span></div>
-            <div class="showreel-card__overlay"><span>${w.tag || ''}</span><p>${w.title || ''}</p></div>
-          </div>`;
-        } else {
-          return `<div class="showreel-card" data-category="${cat}">
-            <img src="${w.src}" alt="${w.title || 'Work'}" loading="lazy" />
-            <div class="showreel-card__overlay"><span>${w.tag || ''}</span><p>${w.title || ''}</p></div>
-          </div>`;
-        }
+        const cat = w.category || w.tag || 'all';
+        const videoSrc = w.video || (w.type === 'video' ? w.src : '');
+        const posterSrc = w.poster || (w.type !== 'video' ? w.src : '');
+        const mediaHtml = posterSrc
+          ? `<img src="${posterSrc}" alt="${w.title || 'Кейс'}" loading="lazy" />`
+          : (videoSrc ? `<video src="${videoSrc}" muted loop playsinline preload="metadata"></video>` : '');
+        return `<div class="showreel-card" data-category="${cat}"${videoSrc ? ` data-video="${videoSrc}"` : ''}>
+          ${mediaHtml}
+          ${videoSrc ? '<div class="showreel-card__play"><span>▶</span></div>' : ''}
+          <div class="showreel-card__overlay"><span>${cat !== 'all' ? cat : ''}</span><p>${w.title || ''}</p></div>
+        </div>`;
       }).join('');
     }
     renderGrid(previewGrid, 6);
@@ -856,11 +860,51 @@
       const previewUrl = isPhoto ? A.portfolioLinks?.photo?.preview : A.portfolioLinks?.video?.preview;
       if (previewUrl) {
         const previewEl = el.querySelector('.drive-card__preview');
-        if (previewEl) {
-          previewEl.style.backgroundImage = `url(${previewUrl})`;
+        if (previewEl && !previewEl.querySelector('img')) {
+          const img = document.createElement('img');
+          img.src = previewUrl;
+          img.alt = isPhoto ? 'Фото архив' : 'Видео архив';
+          img.loading = 'lazy';
+          previewEl.insertBefore(img, previewEl.firstChild);
         }
       }
     });
+  }
+
+  /* === RENDER REVIEWS FROM ASSETS === */
+  function renderReviews() {
+    const section = document.getElementById('reviews');
+    const divider = document.getElementById('reviews-divider');
+    const slider = document.getElementById('reviews-slider');
+    if (!section || !slider) return;
+    const reviews = Array.isArray(A.reviews) ? A.reviews : [];
+    if (!reviews.length) {
+      section.style.display = 'none';
+      if (divider) divider.style.display = 'none';
+      return;
+    }
+    section.style.display = '';
+    if (divider) divider.style.display = '';
+    const esc = str => String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    slider.innerHTML = reviews.map(r => {
+      const name = String(r.name || '').trim();
+      const initials = name.split(/\s+/).map(p => p[0] || '').join('').slice(0, 2).toUpperCase() || '?';
+      const avatarHtml = r.avatar
+        ? `<img class="review-card__avatar" src="${esc(r.avatar)}" alt="${esc(name)}" loading="lazy" />`
+        : `<div class="review-card__avatar review-card__avatar--initials" aria-hidden="true">${esc(initials)}</div>`;
+      const sourceHtml = r.source ? `<div class="review-card__source">${esc(r.source)}</div>` : '';
+      return `<article class="review-card">
+        <div class="review-card__header">
+          ${avatarHtml}
+          <div>
+            <div class="review-card__name">${esc(name)}</div>
+            ${r.role ? `<div class="review-card__role">${esc(r.role)}</div>` : ''}
+          </div>
+        </div>
+        <div class="review-card__text">${esc(r.text)}</div>
+        ${sourceHtml}
+      </article>`;
+    }).join('');
   }
 
   /* === RENDER ARSENAL DYNAMIC MEDIA === */
@@ -909,8 +953,9 @@
     const lb = document.getElementById('photo-lightbox');
     if (!lb) return;
     const lbClose = lb.querySelector('.photo-lightbox__close');
-    const lbImg = lb.querySelector('img');
     function openLightbox(src, isVideo, withSound) {
+      if (!src) return;
+      let lbImg = lb.querySelector('img');
       if (isVideo) {
         let vid = lb.querySelector('video');
         if (lbImg) lbImg.style.display = 'none';
@@ -918,7 +963,8 @@
         vid.src = src; vid.muted = !withSound; vid.style.display = 'block'; vid.play().catch(() => {});
       } else {
         let vid = lb.querySelector('video'); if (vid) { vid.pause(); vid.style.display = 'none'; }
-        if (lbImg) { lbImg.src = src; lbImg.style.display = 'block'; }
+        if (!lbImg) { lbImg = document.createElement('img'); lbImg.alt = ''; lb.insertBefore(lbImg, lbClose?.nextSibling); }
+        lbImg.src = src; lbImg.style.display = 'block';
       }
       lb.classList.add('is-open'); document.body.style.overflow = 'hidden';
     }
@@ -945,9 +991,11 @@
     });
     document.querySelectorAll('.showreel-card').forEach(card => {
       card.addEventListener('click', () => {
+        const videoAttr = card.dataset.video;
         const vid = card.querySelector('video');
         const img = card.querySelector('img');
-        if (vid) openLightbox(vid.src, true, true);
+        if (videoAttr) openLightbox(videoAttr, true, true);
+        else if (vid) openLightbox(vid.src, true, true);
         else if (img) openLightbox(img.src, false, false);
       });
       const vid = card.querySelector('video');
@@ -1003,37 +1051,37 @@
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('.section-head h2').forEach(el => {
-      gsap.from(el, { y: 50, opacity: 0, duration: 0.8, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 40, opacity: 0, duration: 0.6, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
     gsap.utils.toArray('.process-step').forEach((el, i) => {
-      gsap.from(el, { y: 40, opacity: 0, duration: 0.6, delay: i * 0.12, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 30, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Service cards v2
     gsap.utils.toArray('.service-card-v2').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.5, delay: i * 0.08, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.5, delay: i * 0.08, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Stack rows
     gsap.utils.toArray('.stack-row').forEach((el, i) => {
-      gsap.from(el, { x: -30, opacity: 0, duration: 0.5, delay: i * 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 80%', once: true } });
+      gsap.from(el, { x: -24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // OFM blocks
     gsap.utils.toArray('.ofm-card, .problem-col, .system-item, .audience-card').forEach((el, i) => {
-      gsap.from(el, { y: 25, opacity: 0, duration: 0.5, delay: i * 0.06, ease: 'power3.out',
-        scrollTrigger: { trigger: el.parentElement, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
+        scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Drive cards
     gsap.utils.toArray('.drive-card').forEach((el, i) => {
-      gsap.from(el, { y: 30, opacity: 0, duration: 0.6, delay: i * 0.1, ease: 'power3.out',
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+        scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
   }
 
@@ -1054,6 +1102,7 @@
 
     // Works rendering (index preview + works.html full)
     renderWorks();
+    renderReviews();
 
     // Arsenal page specific
     renderProducts();

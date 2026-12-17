@@ -61,11 +61,21 @@
           <p>Кейсы, клипы, промо и AI-образы. Только SFW-контент.</p>
         </div>
 
+        <div class="showreel-tabs" id="works-tabs" style="display:none">
+          <button class="showreel-tab is-active" type="button" data-filter="all">Все</button>
+          <button class="showreel-tab" type="button" data-filter="Авто">Авто</button>
+          <button class="showreel-tab" type="button" data-filter="Продукт">Продукт</button>
+          <button class="showreel-tab" type="button" data-filter="Фэшн">Фэшн</button>
+          <button class="showreel-tab" type="button" data-filter="Игры">Игры</button>
+          <button class="showreel-tab" type="button" data-filter="Фасады">Фасады</button>
+          <button class="showreel-tab" type="button" data-filter="Кино">Кино</button>
+        </div>
+
         <div class="showreel-grid" id="works-full-grid">
           <!-- JS populates from DURDOM_ASSETS.works -->
           <div class="showreel-placeholder reveal">
-            <div class="section-label">COMING SOON</div>
-            <p>Портфолио пополняется</p>
+            <div class="section-label">СКОРО</div>
+            <p>Кейсы обновляются</p>
             <a href="index.html#inquiry" class="btn btn--secondary" style="margin-top:24px">Обсудить проект</a>
           </div>
         </div>
@@ -73,15 +83,13 @@
         <!-- Task 4: Google Drive portfolio links -->
         <div class="drive-cards-grid reveal" style="margin-top: 60px;">
           <a href="https://drive.google.com/drive/u/0/folders/1uKZxNZy6cyhTm8up0E-hTRHEQsz2lCz-" target="_blank" rel="noopener" class="drive-card" id="drive-photo">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#1a0808)">
-              <span class="drive-card__icon">📸</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ФОТО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
           </a>
           <a href="https://drive.google.com/drive/u/0/folders/1bvKDHB0F9IIdoLWJG09wsCSOWmcuOzgq" target="_blank" rel="noopener" class="drive-card" id="drive-video">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#0a0515)">
-              <span class="drive-card__icon">🎬</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ВИДЕО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
@@ -151,7 +159,7 @@
   </footer>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button><img src="" alt="" /></div>
+  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button></div>
 
   <!-- ========== SCRIPTS ========== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>

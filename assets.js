@@ -8,10 +8,16 @@ window.DURDOM_ASSETS = {
   // Featured-кейс OG Buda (вертикаль, звук по клику)
   ogBuda: { video: "", poster: "/img/ogbuda-poster.jpg", vertical: true, sound: true, title: "OG Buda — Dark Fantasy" },
 
-  // Портфолио AI Studio (главная + works.html). type: "video" | "image", tag: Клипы|Промо|AI-образы|Сцена
+  // Портфолио AI Studio (главная + works.html).
+  // Формат: { title: "Название", category: "Авто|Продукт|Фэшн|Игры|Фасады|Кино", poster: "путь к постеру", video: "Cloudinary URL видео" }
   works: [
-    // { type: "video", src: "", poster: "/img/work-01.jpg", title: "", tag: "Клипы" },
-    // { type: "image", src: "/img/work-02.jpg", title: "", tag: "AI-образы" },
+    // { title: "Oakley Concept", category: "Продукт", poster: "", video: "" },
+  ],
+
+  // Отзывы клиентов для главной (index.html). Если массив пуст — секция полностью скрыта.
+  // Формат: { name: "Имя", role: "Роль / компания", text: "Текст отзыва", avatar: "путь или URL (необязательно)", source: "Telegram (необязательно)" }
+  reviews: [
+    // { name: "Реналь", role: "KOLDI", text: "Отзыв...", avatar: "", source: "Telegram" },
   ],
 
   // Арсенал / OFM медиа (arsenal.html). nsfw:true покажет плашку 18+

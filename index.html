@@ -128,7 +128,7 @@
         <div class="section-head reveal">
           <div class="section-label">02 · УСЛУГИ</div>
           <h2>Что мы делаем</h2>
-          <p>Полный цикл AI-продакшна — от брифа до финального файла. Прайс — по запросу в Telegram.</p>
+          <p>Полный цикл AI-продакшна — от брифа до финального файла.</p>
         </div>
         <div class="product-grid" id="services-grid"></div>
       </div>
@@ -169,21 +169,29 @@
 
         <!-- OG Buda featured -->
         <div class="featured-case reveal" id="featured-case"></div>
+        <!-- Category filter tabs (shown when works[] is not empty) -->
+        <div class="showreel-tabs" id="showreel-tabs" style="display:none">
+          <button class="showreel-tab is-active" type="button" data-filter="all">Все</button>
+          <button class="showreel-tab" type="button" data-filter="Авто">Авто</button>
+          <button class="showreel-tab" type="button" data-filter="Продукт">Продукт</button>
+          <button class="showreel-tab" type="button" data-filter="Фэшн">Фэшн</button>
+          <button class="showreel-tab" type="button" data-filter="Игры">Игры</button>
+          <button class="showreel-tab" type="button" data-filter="Фасады">Фасады</button>
+          <button class="showreel-tab" type="button" data-filter="Кино">Кино</button>
+        </div>
         <!-- Works grid from assets.js -->
         <div class="showreel-grid" id="showreel-grid"></div>
 
         <!-- Task 4: Google Drive portfolio links -->
         <div class="drive-cards-grid reveal">
           <a href="https://drive.google.com/drive/u/0/folders/1uKZxNZy6cyhTm8up0E-hTRHEQsz2lCz-" target="_blank" rel="noopener" class="drive-card" id="drive-photo">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#1a0808)">
-              <span class="drive-card__icon">📸</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ФОТО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
           </a>
           <a href="https://drive.google.com/drive/u/0/folders/1bvKDHB0F9IIdoLWJG09wsCSOWmcuOzgq" target="_blank" rel="noopener" class="drive-card" id="drive-video">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#0a0515)">
-              <span class="drive-card__icon">🎬</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ВИДЕО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
@@ -257,26 +265,20 @@
     <div class="section-line"></div>
 
     <!-- ========== 06 · REVIEWS ========== -->
-    <section id="reviews">
+    <section id="reviews" style="display:none">
       <div class="container">
         <div class="section-head reveal">
           <div class="section-label">06 · ОТЗЫВЫ</div>
           <h2>Что говорят</h2>
         </div>
         <div class="reviews-wrap reveal">
-          <div class="reviews-slider" id="reviews-slider">
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=11" alt="Артём" loading="lazy" /><div><div class="review-card__name">Артём</div><div class="review-card__role">AI-креатор</div></div></div><div class="review-card__text">Система Animator — это реально топ. За пару дней собрал воронку, которая работает на автомате. Поддержка в чате всегда на связи.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=12" alt="Илья" loading="lazy" /><div><div class="review-card__name">Илья</div><div class="review-card__role">Фрилансер</div></div></div><div class="review-card__text">X-MODE даёт уровень реализма, который раньше был только в дорогих студиях. Лица, кожа, детали — всё фотореал. Окупил за первую неделю.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=33" alt="Никита" loading="lazy" /><div><div class="review-card__name">Никита</div><div class="review-card__role">Продюсер</div></div></div><div class="review-card__text">Комьюнити — это не просто чат, а реальная система. Гайды, обновления, разборы кейсов. Ничего лишнего, только рабочие связки.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=53" alt="Данил" loading="lazy" /><div><div class="review-card__name">Данил</div><div class="review-card__role">Контент-мейкер</div></div></div><div class="review-card__text">Пришёл без опыта, за две недели запустил первого AI-персонажа. Курс по Higgsfield — лучший вход в нишу видео.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=59" alt="Максим" loading="lazy" /><div><div class="review-card__name">Максим</div><div class="review-card__role">SMM-специалист</div></div></div><div class="review-card__text">Качество визуала — на уровне продакшн-студии. Для моих клиентов это идеальное решение: быстро, красиво, стабильно.</div><div class="review-card__stars">★★★★★</div></article>
-          </div>
+          <div class="reviews-slider" id="reviews-slider"></div>
           <div class="reviews-arrows"><button class="reviews-arrow" id="reviews-prev" aria-label="Предыдущий">←</button><button class="reviews-arrow" id="reviews-next" aria-label="Следующий">→</button></div>
         </div>
       </div>
     </section>
 
-    <div class="section-line"></div>
+    <div class="section-line" id="reviews-divider" style="display:none"></div>
 
     <!-- ========== 07 · FAQ (Task 7: expanded) ========== -->
     <section id="faq">
@@ -290,23 +292,17 @@
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Сколько стоит проект?</button><div class="faq-a" role="region"><p>Каждый проект считается индивидуально — зависит от объёма, сроков и формата. Напиши в Telegram <a href="https://t.me/Pravaka" target="_blank" style="color:var(--red)">@Pravaka</a> или оставь заявку — пришлём прайс и предложим варианты под бюджет.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие сроки?</button><div class="faq-a" role="region"><p>Экспресс-задачи (баннер, пост, короткий ролик) — от 1 до 3 дней. Стандартные проекты (клип, промо, серия AI-образов) — от 3 до 14 дней. Сложные проекты (полный сценический визуал, пакет контента) — обсуждаем индивидуально. Срок зависит от объёма, формата и текущей загрузки.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие сроки?</button><div class="faq-a" role="region"><p>Экспресс — от 1–3 дней, стандарт — 3–14 дней. Сложные проекты (полный сценический визуал, пакет контента) — обсуждаем индивидуально, в зависимости от объёма и текущей загрузки.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие форматы вы делаете?</button><div class="faq-a" role="region"><p>Любые: видео для LED-экранов (4K и выше, Hap, любой fps), клипы, промо-ролики, AI-фото, lipsync-видео, motion-графику, баннеры, афиши, обложки. Финал — строго под спеки площадки: разрешение, кодек, fps, цветовой профиль.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как устроен процесс работы?</button><div class="faq-a" role="region"><p>Бриф → Концепт-карты и мудборды → AI-генерация → Монтаж и грейдинг → Финал под спеки площадки. На каждом этапе — согласование. Обычно весь цикл занимает от 3 до 14 дней в зависимости от объёма.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как устроен процесс работы?</button><div class="faq-a" role="region"><p>Бриф → Концепт-карты и мудборды → AI-генерация → Монтаж и грейдинг → Финал под спеки площадки. На каждом этапе — согласование. Экспресс — от 1–3 дней, стандарт — 3–14 дней.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Делаете ли AI-аватаров под ключ?</button><div class="faq-a" role="region"><p>Да. Создаём полный образ: внешность, стиль, сеттинг. Тренируем LoRA под лицо, настраиваем контент-систему, обучаем работе. На выходе — готовый аватар с возможностью генерить контент самостоятельно или заказывать у нас.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Можно ли заказать баннеры, афиши, креативы?</button><div class="faq-a" role="region"><p>Да, для любых ниш: шоу, бизнес, e-com, digital. Ключевые визуалы, афиши концертов, обложки альбомов, баннеры для маркетплейсов, рекламные креативы. От концепта до финальных макетов в нужных форматах.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Арсенал?</button><div class="faq-a" role="region"><p>Арсенал — закрытый раздел с инструментами для самостоятельной работы: ComfyUI-workflows (Animator, X-MODE), курсы, приватное комьюнити, Fansly-связки и верификации. Для тех, кто хочет систему, а не только заказ. <a href="arsenal.html" style="color:var(--red)">Открыть Арсенал →</a></p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Работаете ли с NSFW / OFM?</button><div class="faq-a" role="region"><p>Да, в закрытом формате. Инструменты и связки — в Арсенале (X-MODE, Fansly-связка, верификации). Услуги по NSFW — по запросу. На публичных страницах сайта только SFW-контент.</p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Fansly-связка?</button><div class="faq-a" role="region"><p>Внутренняя система прямого трафика через FYP Fansly — без прогрева инсты и сложных воронок. Быстрый выход на заработок с AI-аватаром. Подробности — в <a href="arsenal.html" style="color:var(--red)">Арсенале</a>.</p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Нужен ли мощный компьютер?</button><div class="faq-a" role="region"><p>Для заказа продакшна — нет, всё делаем мы. Для Арсенала (workflows Animator, X-MODE) нужен GPU: RTX 3090+ или облачный сервер (Vast.ai, RunPod). Для курса по Higgsfield — только браузер.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Арсенал?</button><div class="faq-a" role="region"><p>Наши рабочие AI-воркфлоу и обучение. Всё на отдельной странице. <a href="arsenal.html" style="color:var(--red)">Открыть Арсенал →</a></p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Как оплатить?</button><div class="faq-a" role="region"><p>Крипто (USDT, BTC, ETH и другие) через Cryptomus. Безопасно, быстро, анонимно. Для кастомных проектов — обсуждаем индивидуально.</p></div></div>
 
@@ -348,12 +344,7 @@
                 <option value="AI-аватары">AI-аватары под ключ</option>
                 <option value="Баннеры и визуал">Баннеры / Афиши / Креативы</option>
                 <option value="Lipsync">Lipsync / оживление</option>
-                <option value="Animator V2.1">Animator V2.1 — $100</option>
-                <option value="X-MODE V2.1">X-MODE V2.1 — $100</option>
-                <option value="Private Community">Private Community — $190</option>
-                <option value="Fansly-связка">Fansly-связка — $100</option>
-                <option value="Higgsfield AI Video Course">Higgsfield Course — $50</option>
-                <option value="Consultation">Консультация</option>
+                <option value="Индивидуальный проект">Индивидуальный проект</option>
               </select>
             </label>
             <label>Сообщение<textarea name="message" id="inq-message" rows="4" placeholder="Коротко опиши задачу: формат, площадка, сроки"></textarea></label>
@@ -425,7 +416,7 @@
   </footer>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button><img src="" alt="" /></div>
+  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button></div>
 
   <!-- ========== SCRIPTS ========== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
