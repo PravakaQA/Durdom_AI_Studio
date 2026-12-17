@@ -27,20 +27,43 @@ window.DURDOM_ASSETS = {
     // { name: "Реналь", role: "KOLDI", text: "Отзыв...", avatar: "", source: "Telegram" },
   ],
 
+  // Подтверждённые показатели Арсенала: { value: число, suffix: "единица", label: "подпись" }.
+  arsenalStats: [],
+
   // Арсенал. Ключи совпадают с id карточек в script.js.
   // available: false — «Скоро» и ссылка на Telegram вместо покупки.
   // cover — обложка карточки и окна. loop — URL записи экрана (MP4/WebM, 6–10 с).
   // demo — URL видео по шагам: загрузка фото, работа воркфлоу, результат.
   // Оставляй "" на месте пропущенного видео, чтобы не сдвигать подписи.
   products: {
+    // Для новых позиций без обложки показывается графика каталога.
+    mini_higgsfield:     { available: false, cover: "", loop: "" },
+    prompt_pack_cinema:  { available: false, cover: "", loop: "" },
+    prompt_pack_product: { available: false, cover: "", loop: "" },
+    mini_blender_ai:     { available: false, cover: "", loop: "" },
+    bundle_pro:          { available: true,  cover: "", loop: "" },
+    mentorship:          { available: true,  cover: "", loop: "" },
     higgsfield:   { available: true, cover: "cover-higgsfield.png",   loop: "" },
-    animator1:    { available: true, cover: "cover-animator.png",     loop: "" },
+    animator1:    { available: true, cover: "", loop: "" }, // Обложка V1. На cover-animator.png указана V2.1.
     animator21:   { available: true, cover: "cover-animator.png",     loop: "", demo: ["", "", ""] },
     xmode:        { available: true, cover: "cover-xmode.png",        loop: "", demo: ["", "", ""] },
     community:    { available: true, cover: "cover-community.png",    loop: "" },
     fansly:       { available: true, cover: "cover-fansly.png",       loop: "" },
     verification: { available: true, cover: "cover-verification.png", loop: "" },
     consultation: { available: true, cover: "cover-consultation.png", loop: "" }
+  },
+
+  // Исходные фото X-MODE и ролики Animator для закрытой галереи 18+.
+  arsenalGallery: {
+    photos: ["xmode-1.jpg","xmode-2.jpg","xmode-3.jpg","xmode-4.jpg","xmode-5.jpg","xmode-6.jpg"],
+    videos: [
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774787/animator-1.mp4.mp4",
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774459/animator-2.mp4.mp4",
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774364/animator-3.mp4.mp4",
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774217/animator-4.mp4.mp4",
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774210/animator-5.mp4.mp4",
+      "https://res.cloudinary.com/dxrureyha/video/upload/v1779774110/animator-6.mp4.mp4"
+    ]
   },
 
   // Арсенал / OFM медиа (arsenal.html). nsfw:true покажет плашку 18+
