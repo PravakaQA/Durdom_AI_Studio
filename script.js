@@ -1306,7 +1306,10 @@
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+      const isService = el.hasAttribute('data-service-open');
+      if (isService && window.matchMedia('(max-width: 768px)').matches) return;
+      const delay = (isService ? Math.min(i, 2) : i) * 0.06;
+      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Stack rows

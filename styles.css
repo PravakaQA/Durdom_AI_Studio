@@ -1114,7 +1114,10 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   white-space: nowrap;
 }
 
-#services-grid .product-card { min-width: 0; }
+#services-grid .product-card {
+  min-width: 0;
+  transition-property: border-color, box-shadow, transform;
+}
 #services-grid .product-card h3 { line-height: 1.25; }
 .service-contact .product-card__short { display: block; margin-bottom: 20px; }
 .service-contact-price {
