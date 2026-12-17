@@ -1048,6 +1048,33 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   line-height: 1.2;
 }
 
+.service-symbols { position: absolute; pointer-events: none; }
+.service-schematic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: #e5e5eb;
+  padding: 14px 0;
+  filter: drop-shadow(0 0 8px rgba(225,29,42,.32));
+}
+.service-schematic use:first-child { color: var(--red); }
+.service-cover-bg:has(.service-schematic),
+#svc-modal-cover:has(.service-schematic) {
+  background: radial-gradient(ellipse at 50% 45%, rgba(225,29,42,.22), transparent 66%), var(--void);
+}
+.service-cover-bg:has(.service-schematic)::after { background: linear-gradient(transparent 80%, var(--void)); }
+#svc-modal-cover:has(.service-schematic) > span { display: none; }
+#svc-modal-cover .service-schematic { padding: 4%; }
+#svc-modal-cover:has(.service-schematic)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#e11d2a10 1px, transparent 1px), linear-gradient(90deg,#e11d2a10 1px,transparent 1px);
+  background-size: 20px 20px;
+  background-position: center;
+}
+
 /* === 36. CURSOR TRAIL === */
 .cursor-dot {
   position: fixed;

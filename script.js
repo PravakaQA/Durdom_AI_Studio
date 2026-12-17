@@ -197,27 +197,27 @@
       pricingNote: null
     },
     orbit: {
-      id: 'orbit', title: '360° обход авто и продукта', cardTitle: '360° обход',
+      id: 'orbit', title: '360° обход авто и продукта',
       cardPrice: 'от $150 / ролик', telegramOnly: true,
       description: 'Реалистичный обход объекта, как будто снято на телефон или кинокамеру. Строим проезд камеры в 3D и генерируем поверх по фото объекта. Без съёмочной площадки и аренды.'
     },
     facades: {
-      id: 'facades', title: 'Медиафасады и билборды', cardTitle: 'Медиафасады',
+      id: 'facades', title: 'Медиафасады и билборды',
       cardPrice: 'от $300 / пакет', telegramOnly: true,
       description: 'Ролики под нестандартные экраны: фасады ЖК, LED-вывески, digital-билборды. Пакет мастеров под каждый формат и разрешение.'
     },
     trailers: {
-      id: 'trailers', title: 'Игровые трейлеры и промо', cardTitle: 'Игровые трейлеры',
+      id: 'trailers', title: 'Игровые трейлеры и промо',
       cardPrice: 'от $300', telegramOnly: true,
       description: 'Трейлеры, промо-ролики и креативы для игр и игровых студий: от тизера до набора рекламных крео.'
     },
     trial: {
-      id: 'trial', title: 'Пробный шот', cardTitle: 'Пробный шот',
+      id: 'trial', title: 'Пробный шот',
       cardPrice: '$25', telegramOnly: true,
       description: 'Не уверен, подойдём ли? Сделаем один шот до 5 секунд по твоей задаче. Если идём дальше в проект, сумма засчитывается.'
     },
     subscription: {
-      id: 'subscription', title: 'Контент-подписка для брендов', cardTitle: 'Контент-подписка',
+      id: 'subscription', title: 'Контент-подписка для брендов',
       cardPrice: 'от $500 / мес', telegramOnly: true,
       description: 'Постоянный поток роликов и фото для соцсетей и рекламы. Фиксированный объём в месяц, единый стиль, без поиска подрядчиков каждый раз.'
     }
@@ -706,19 +706,27 @@
   /* ================================================================
      TASK 3 — RENDER SERVICES (index.html)
      ================================================================ */
+  function serviceCover(id) {
+    const preview = A.services?.find(item => item.id === id)?.preview?.trim();
+    if (preview) return `<img class="service-cover-img" src="${esc(preview)}" alt="" loading="lazy" />`;
+    if (!document.getElementById('service-' + id)) return '';
+    return `<svg class="service-schematic" viewBox="0 0 240 144" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+      <use href="#service-guides"/>
+      <use href="#service-${id}"/>
+    </svg>`;
+  }
+
   function renderServices() {
     const grid = document.getElementById('services-grid');
     if (!grid) return;
-    grid.innerHTML = serviceOrder.map((id, idx) => {
+    grid.innerHTML = serviceOrder.map(id => {
       const s = services[id];
       if (!s) return '';
-      const preview = A.services && A.services[idx] ? A.services[idx].preview : '';
-      const imgHtml = preview ? `<img class="service-cover-img" src="${preview}" alt="${s.title}" loading="lazy" />` : '';
       const tags = (s.tags || []).slice(0, 3).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       return `<article class="product-card${s.telegramOnly ? ' service-contact' : ''}" role="button" tabindex="0" aria-haspopup="dialog" data-service-open="${s.id}">
         <div class="product-card__cover service-cover-bg">
-          ${imgHtml}
-          <div class="service-cover-title">${s.cardTitle || s.title}</div>
+          ${serviceCover(id)}
+          ${s.cardTitle ? `<div class="service-cover-title">${s.cardTitle}</div>` : ''}
         </div>
         <div class="product-card__body">
           <h3 style="font-family:var(--font-display);font-size:16px;text-transform:uppercase;margin-bottom:6px">${s.title}</h3>
@@ -740,7 +748,9 @@
     function openService(id) {
       const s = services[id];
       if (!s) return;
-      setModalCover(document.getElementById('svc-modal-cover'), A.services?.[serviceOrder.indexOf(id)]?.preview);
+      const cover = document.getElementById('svc-modal-cover');
+      cover.querySelector('img, svg')?.remove();
+      cover.insertAdjacentHTML('beforeend', serviceCover(id));
       document.getElementById('svc-modal-title').textContent = s.title;
       document.getElementById('svc-modal-description').textContent = s.description;
       const features = document.getElementById('svc-modal-features');

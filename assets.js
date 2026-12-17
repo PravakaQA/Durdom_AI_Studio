@@ -32,14 +32,19 @@ window.DURDOM_ASSETS = {
     // { type: "image", src: "/img/arsenal-01.jpg", title: "", nsfw: false },
   ],
 
-  // Превью-изображения для 5 интерактивных услуг (если пусто, будет стандартный темный градиент)
-  // Порядок соответствует: 1. AI-аватары, 2. Видео и клипы, 3. Баннеры и визуал, 4. Шоу-продакшн, 5. Lipsync
+  // Превью услуг для карточек и окон. В preview укажи путь к обложке или URL.
+  // id соответствует ключу услуги в script.js. Пустое поле оставляет оформление без фото.
   services: [
-    { preview: "cover-service-avatars.png" }, // 1. AI-аватары
-    { preview: "cover-service-video.png" },    // 2. Видео и клипы
-    { preview: "cover-service-banners.png" },  // 3. Баннеры и визуал
-    { preview: "cover-service-show.png" },     // 4. Шоу-продакшн
-    { preview: "cover-service-lipsync.png" }   // 5. Lipsync
+    { id: "avatars",      preview: "cover-service-avatars.png" },
+    { id: "video",        preview: "cover-service-video.png" },
+    { id: "banners",      preview: "cover-service-banners.png" },
+    { id: "show",         preview: "cover-service-show.png" },
+    { id: "lipsync",      preview: "cover-service-lipsync.png" },
+    { id: "orbit",        preview: "" }, // 360° обход авто и продукта
+    { id: "facades",      preview: "" }, // Медиафасады и билборды
+    { id: "trailers",     preview: "" }, // Игровые трейлеры и промо
+    { id: "trial",        preview: "" }, // Пробный шот
+    { id: "subscription", preview: "" }  // Контент-подписка для брендов
   ],
 
   // Превью-изображения для карточек Google Drive в блоке портфолио (Task 4)
