@@ -31,10 +31,41 @@
      Added: fansly, verification, consultation
      ================================================================ */
   const products = {
+    mini_higgsfield: {
+      id: 'mini_higgsfield', category: 'Мини-курс', title: 'Мини-курс «Higgsfield за вечер»',
+      price: 25, badges: ['НОВОЕ'], telegramOnly: true,
+      short: 'Семь коротких уроков: от регистрации до первого готового рилса. Какую модель брать под задачу, как держать одно лицо в фото и видео, как не сливать кредиты. Без воды и теории.',
+      note: '$25 засчитываются при переходе на полный курс'
+    },
+    prompt_pack_cinema: {
+      id: 'prompt_pack_cinema', category: 'Промпт-пак', title: 'Промпт-пак «Кинематограф»',
+      price: 15, badges: ['НОВОЕ'], telegramOnly: true,
+      short: '35 проверенных промптов (25 фото Nano Banana Pro + 10 видео Seedance) с результатом к каждому. Кадры уровня кино: свет, оптика, живая кожа, без пластика.'
+    },
+    prompt_pack_product: {
+      id: 'prompt_pack_product', category: 'Промпт-пак', title: 'Промпт-пак «Продуктовые съёмки»',
+      price: 15, badges: ['НОВОЕ'], telegramOnly: true,
+      short: '30 промптов для рекламы товаров: часы, обувь, косметика, гаджеты, напитки. Плюс 5 видео-промптов под 360° обход товара.'
+    },
+    mini_blender_ai: {
+      id: 'mini_blender_ai', category: 'Мини-гайд', title: 'Мини-гайд «Blender + AI»',
+      price: 25, badges: ['НОВОЕ'], telegramOnly: true,
+      short: 'Наш продакшн-пайплайн: простая болванка в Blender задаёт камеру и движение, а нейросеть превращает её в реалистичное видео. PDF + 3 видео + готовая сцена-шаблон.'
+    },
+    bundle_pro: {
+      id: 'bundle_pro', category: 'Бандл', title: 'Бандл «Полный арсенал»',
+      price: 290, oldPrice: 390, badges: ['−$100'], telegramOnly: true,
+      short: 'Animator V2.1 + X-MODE V2.1 + Private Community. Всё, на чём работаем сами, плюс закрытый чат.'
+    },
+    mentorship: {
+      id: 'mentorship', category: 'Наставничество', title: 'Наставничество 1:1 · месяц',
+      price: null, badges: [], telegramOnly: true,
+      short: 'Четыре созвона, разбор твоих генераций, настройка воркфлоу под твою задачу и железо.'
+    },
     higgsfield: {
-      id: 'higgsfield', category: 'COURSE / VIDEO', title: 'Higgsfield AI Video Course', cardTitle: 'HIGGSFIELD COURSE',
-      price: 50, oldPrice: 70, badges: ['COURSE', 'NEW'],
-      short: 'Практический курс по генерации AI-видео в Higgsfield: сцены, движение камеры, референсы, промпты. Выходишь с готовым пайплайном под контент.',
+      id: 'higgsfield', category: 'COURSE / VIDEO', title: 'Higgsfield Course',
+      price: 50, badges: [],
+      short: 'Полная система работы в Higgsfield: персонажи, сцены, видео, lipsync, рекламные ролики. Методика промптов, по которой мы делаем коммерческие заказы.',
       coverLabel: 'HIGGSFIELD\nCOURSE',
       tags: ['Higgsfield', 'AI video', 'Motion', 'Prompts', 'Reels', 'TikTok'],
       description: 'Практические видео-уроки по Higgsfield — от основ до продвинутых техник. Научишься управлять сценами, движением камеры, работать с референсами и писать точные промпты. На выходе — рабочий пайплайн под коммерческий AI-контент.',
@@ -44,9 +75,9 @@
       access: 'Доступ к видео-урокам сразу после оплаты. Постоянный.'
     },
     animator1: {
-      id: 'animator1', category: 'WORKFLOW / VIDEO', title: 'Animator V1', cardTitle: 'ANIMATOR V1',
-      price: 70, oldPrice: 100, badges: ['SALE'],
-      short: 'Базовая версия видео-пайплайна: image-to-video, motion, динамичные сцены. Идеальный старт для генерации AI-видео под Reels и TikTok.',
+      id: 'animator1', category: 'WORKFLOW / VIDEO', title: 'Animator V1',
+      price: 70, badges: [],
+      short: 'Оживляет фото в видео с движением и мимикой. Базовая версия для старта.',
       coverLabel: 'ANIMATOR\nV1',
       tags: ['Video', 'Lipsync', 'I2V', 'Basic motion', 'ComfyUI'],
       description: 'Animator V1 — стабильная базовая версия видео-пайплайна в ComfyUI. Image-to-video, базовый motion, динамичные сцены. Подходит для старта: быстро разворачиваешь, получаешь результат, набиваешь руку.',
@@ -56,9 +87,9 @@
       access: 'Workflow + template-система. Доступ постоянный.'
     },
     animator21: {
-      id: 'animator21', category: 'WORKFLOW / VIDEO', title: 'Animator V2.1', cardTitle: 'ANIMATOR V2.1',
-      price: 100, oldPrice: 200, badges: ['HIT', 'SALE'],
-      short: 'Топовый видео-пайплайн: lipsync, мимика, motion, танцы. Готовые ComfyUI-workflow под Vast.ai, template-система без ручной сборки нод.',
+      id: 'animator21', category: 'WORKFLOW / VIDEO', title: 'Animator V2.1',
+      price: 100, badges: ['ХИТ'],
+      short: 'Флагманский воркфлоу оживления: стабильное лицо, естественное движение, lipsync. На нём мы делаем видео для персонажей и рекламы.',
       coverLabel: 'ANIMATOR\nV2.1',
       tags: ['Video animation', 'Lipsync', 'Dance', 'Image-to-Video', 'ComfyUI', 'Vast.ai'],
       description: 'Animator V2.1 — флагманский видео-пайплайн DURDOM. Реалистичные видео до 30 секунд в ComfyUI: lipsync, мимика, танцы, image-to-video, сложные динамические сцены. Template-система — запускаешь без ручной сборки нод.',
@@ -68,9 +99,9 @@
       access: 'Доступ через токены. Внутри — template-система. Доступ постоянный.'
     },
     xmode: {
-      id: 'xmode', category: 'WORKFLOW / IMAGE', title: 'X-MODE V2.1', cardTitle: 'X-MODE V2.1',
-      price: 100, oldPrice: 200, badges: ['HIT', '18+', 'SALE'],
-      short: 'Фотореалистичная генерация: работа с референсами, LoRA, детальный контроль позы и света. Уровень реализма студийного качества.',
+      id: 'xmode', category: 'WORKFLOW / IMAGE', title: 'X-MODE V2.1',
+      price: 100, badges: ['ХИТ','18+'],
+      short: 'Фото-воркфлоу для реалистичных персонажей с апскейлом и детализацией лица. Только для совершеннолетних, контент маркируется как AI по правилам площадок.',
       coverLabel: 'X-MODE\nV2.1',
       tags: ['Image', 'NSFW', 'Photorealism', 'T2I', 'I2I', 'LoRA', 'Upscaling'],
       description: 'X-MODE V2.1 — система генерации фотореалистичных изображений студийного уровня. Работа через LoRA, точный контроль позы, света, композиции. Кожа, глаза, волосы — всё на уровне, который не отличишь от реального фото.',
@@ -92,9 +123,9 @@
       access: 'Доступ к системе целиком. Постоянный.'
     },
     fansly: {
-      id: 'fansly', category: 'SYSTEM / TRAFFIC', title: 'Fansly-связка: прямой трафик без инсты', cardTitle: 'FANSLY-СВЯЗКА',
-      price: 100, oldPrice: null, badges: ['NEW'],
-      short: 'Внутренняя система FYP Fansly: прямой трафик клиентов в нише без прогрева инсты. Быстрый выход на заработок с AI-аватаром.',
+      id: 'fansly', category: 'SYSTEM / TRAFFIC', title: 'Fansly-связка',
+      price: 100, badges: ['НОВОЕ'],
+      short: 'Пошаговая схема запуска AI-персонажа на Fansly по правилам площадки: оформление, верификация, контент-план, первые продажи.',
       coverLabel: 'FANSLY\nСВЯЗКА',
       tags: ['Fansly', 'FYP', 'Traffic', 'AI OFM', 'Monetization', 'System'],
       description: 'Связка по внутренней системе FYP Fansly — прямой трафик клиентов в нише без прогрева инсты и лишней мороки. Быстрый выход на заработок. Внутри: настройка связки + тонкости и обход подводных камней с ограничениями по AI-реализму.',
@@ -128,7 +159,10 @@
       access: 'Цена по запросу. Напиши в Telegram — договоримся.'
     }
   };
-  const productOrder = ['higgsfield', 'animator1', 'animator21', 'xmode', 'community', 'fansly', 'verification', 'consultation'];
+  const productOrder = [
+    'mini_higgsfield', 'higgsfield', 'prompt_pack_cinema', 'prompt_pack_product', 'mini_blender_ai',
+    'animator1', 'animator21', 'xmode', 'fansly', 'bundle_pro', 'mentorship'
+  ];
 
   /* ================================================================
      TASK 3 — SERVICES DATA (index.html)
@@ -537,6 +571,28 @@
      TASK 1 — RENDER PRODUCTS (Arsenal page)
      Handles price:null → «По запросу»
      ================================================================ */
+  // Technical line drawings for products without a supplied cover.
+  function productArtwork(id) {
+    const designs = {
+      mini_higgsfield: ['Higgsfield', 4, 1],
+      prompt_pack_cinema: ['Cinema', 7, 0],
+      prompt_pack_product: ['Product', 2, 2],
+      mini_blender_ai: ['Blender + AI', 3, 3],
+      bundle_pro: ['Full pack', 5, 2],
+      mentorship: ['1:1', 6, 1]
+    };
+    const [label, turn, offset] = designs[id] || [products[id].category, 4, 2];
+    const lines = Array.from({ length: 48 }, (_, i) => {
+      const angle = i * turn;
+      const ink = i < 16 ? '#fa3343' : '#c8c8cf';
+      return `<ellipse transform="rotate(${angle} 180 110)" cx="${180 + offset * 9}" cy="110" rx="86" ry="39" stroke="${ink}"/>`;
+    }).join('');
+    return `<div class="pack-art" aria-hidden="true">
+      <svg viewBox="0 0 360 220" stroke-width=".75" fill="none">${lines}</svg>
+      <strong>${label}</strong>
+    </div>`;
+  }
+
   function renderProducts() {
     const grid = document.getElementById('product-grid');
     if (!grid) return;
@@ -544,14 +600,15 @@
       const p = products[id];
       if (!p) return '';
       const { cover, available, loop } = A.products?.[id] || {};
-      const labels = available === false ? p.badges.filter(b => b !== 'SALE') : p.badges;
-      const badges = labels.map(b => `<span class="badge badge--${b.toLowerCase().replace('+','')}">${b}</span>`).join('');
-      const tags = p.tags.slice(0, 4).map(t => `<span class="product-card__tag">${t}</span>`).join('');
+      const badges = p.badges.map(label =>
+        `<span class="badge badge--${label === '18+' ? '18' : 'hit'}">${label}</span>`
+      ).join('');
+      const online = available !== false && !p.telegramOnly && p.price !== null;
       const priceStr = p.price === null ? 'По запросу' : (p.price === 0 ? 'FREE' : `$${p.price}`);
       const oldStr = p.oldPrice && available !== false ? `<s>$${p.oldPrice}</s>` : '';
       return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
-          ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : ''}
+          ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : productArtwork(id)}
           ${loop?.trim() ? `<video class="product-loop" data-src="${esc(loop.trim())}" muted loop playsinline preload="none" ${cover ? `poster="${esc(cover)}"` : ''} aria-hidden="true"></video>
             <span class="workflow-badge">LIVE WORKFLOW</span>` : ''}
           <div class="product-card__badges">
@@ -560,11 +617,12 @@
           </div>
         </div>
         <div class="product-card__body">
-          <div class="product-card__price"><strong>${priceStr}</strong>${oldStr}</div>
-          <h3 style="font-family:var(--font-display);font-size:16px;text-transform:uppercase;margin-bottom:6px">${p.cardTitle}</h3>
+          <h3>${p.title}</h3>
           <p class="product-card__short">${p.short}</p>
-          <div class="product-card__tags">${tags}</div>
-          <div class="product-card__cta">Подробнее →</div>
+          ${p.note ? `<p class="pack-note">${p.note}</p>` : ''}
+          <div class="product-card__price"><strong>${priceStr}</strong>${oldStr}</div>
+          ${online ? '<p class="pack-access">Доступ навсегда + обновления · Оплата криптой через Cryptomus</p>' : ''}
+          <div class="product-card__cta">Подробнее <span aria-hidden="true">→</span></div>
         </div>
       </article>`;
     }).join('');
@@ -713,10 +771,20 @@
       oldEl.textContent = p.oldPrice ? `$${p.oldPrice}` : '';
       oldEl.hidden = !p.oldPrice || comingSoon;
       document.getElementById('modal-discount').hidden = oldEl.hidden;
-      document.getElementById('modal-description').textContent = p.description;
-      document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
-      document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
-      setModalCover(document.getElementById('modal-cover'), cover);
+      document.getElementById('modal-description').textContent = p.description || p.short;
+      const note = document.getElementById('modal-note');
+      note.textContent = p.note || '';
+      note.hidden = !p.note;
+      const features = document.getElementById('modal-features');
+      const tags = document.getElementById('modal-tags');
+      features.parentElement.hidden = !p.features?.length;
+      tags.parentElement.hidden = !p.tags?.length;
+      features.innerHTML = (p.features || []).map(f => `<li>${f}</li>`).join('');
+      tags.innerHTML = (p.tags || []).map(t => `<span>${t}</span>`).join('');
+      const media = document.getElementById('modal-cover');
+      media.querySelector('.pack-art')?.remove();
+      setModalCover(media, cover);
+      if (!cover) media.insertAdjacentHTML('beforeend', productArtwork(id));
       showWorkflow(id);
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
@@ -729,8 +797,9 @@
       if (p.access && !comingSoon) { accS.style.display = ''; accP.textContent = p.access; } else { accS.style.display = 'none'; }
       const notify = document.getElementById('modal-notify');
       notify.href = TELEGRAM_URL;
-      notify.hidden = !comingSoon;
-      document.getElementById('modal-order').hidden = comingSoon;
+      notify.firstChild.textContent = comingSoon ? 'Скоро · Узнать первым ' : 'Обсудить в Telegram ';
+      notify.hidden = !comingSoon && !p.telegramOnly;
+      document.getElementById('modal-order').hidden = !notify.hidden;
       modal.querySelector('.pricing-footnote-sec').hidden = p.price === null;
       const buyBtn = document.getElementById('modal-buy');
       const trustBadge = document.getElementById('modal-trust-badge');
@@ -1398,9 +1467,8 @@
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
-      const isService = el.hasAttribute('data-service-open');
-      if (isService && window.matchMedia('(max-width: 768px)').matches) return;
-      const delay = (isService ? Math.min(i, 2) : i) * 0.06;
+      if (window.matchMedia('(max-width: 768px)').matches) return;
+      const delay = Math.min(i, 2) * 0.06;
       gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });

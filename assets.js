@@ -27,12 +27,22 @@ window.DURDOM_ASSETS = {
     // { name: "Реналь", role: "KOLDI", text: "Отзыв...", avatar: "", source: "Telegram" },
   ],
 
+  // Подтверждённые показатели Арсенала: { value: число, suffix: "единица", label: "подпись" }.
+  arsenalStats: [],
+
   // Арсенал. Ключи совпадают с id карточек в script.js.
   // available: false — «Скоро» и ссылка на Telegram вместо покупки.
   // cover — обложка карточки и окна. loop — URL записи экрана (MP4/WebM, 6–10 с).
   // demo — URL видео по шагам: загрузка фото, работа воркфлоу, результат.
   // Оставляй "" на месте пропущенного видео, чтобы не сдвигать подписи.
   products: {
+    // Для новых позиций без обложки показывается графика каталога.
+    mini_higgsfield:     { available: false, cover: "", loop: "" },
+    prompt_pack_cinema:  { available: false, cover: "", loop: "" },
+    prompt_pack_product: { available: false, cover: "", loop: "" },
+    mini_blender_ai:     { available: false, cover: "", loop: "" },
+    bundle_pro:          { available: true,  cover: "", loop: "" },
+    mentorship:          { available: true,  cover: "", loop: "" },
     higgsfield:   { available: true, cover: "cover-higgsfield.png",   loop: "" },
     animator1:    { available: true, cover: "cover-animator.png",     loop: "" },
     animator21:   { available: true, cover: "cover-animator.png",     loop: "", demo: ["", "", ""] },
