@@ -411,6 +411,72 @@
     });
   }
 
+  function initStudioStats() {
+    const section = document.getElementById('studio-stats');
+    if (!section || !Array.isArray(A.studioStats)) return;
+    const stats = A.studioStats.filter(stat => Number.isFinite(stat?.value) && stat.label?.trim());
+    if (!stats.length) return;
+
+    const list = section.querySelector('dl');
+    const counters = stats.map(({ value, suffix = '', label }) => {
+      const row = document.createElement('div');
+      const caption = document.createElement('dt');
+      const number = document.createElement('dd');
+      const decimals = String(value).split('.')[1]?.length || 0;
+      const format = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: decimals });
+      caption.textContent = label;
+      number.textContent = format.format(value) + suffix;
+      row.append(caption, number);
+      list.appendChild(row);
+      return progress => {
+        number.textContent = format.format(value * progress) + suffix;
+      };
+    });
+    section.hidden = false;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (reduced.matches) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const start = performance.now();
+      function count(time) {
+        const t = reduced.matches ? 1 : Math.min(1, Math.max(0, time - start) / 900);
+        counters.forEach(update => update(1 - (1 - t) ** 3));
+        if (t < 1) requestAnimationFrame(count);
+      }
+      count(start);
+    });
+    observer.observe(section);
+  }
+
+  function initHomeScroll() {
+    const bar = document.getElementById('scroll-progress');
+    if (!bar) return;
+    const hero = document.getElementById('hero');
+    const inquiry = document.getElementById('inquiry');
+    const link = document.getElementById('project-link');
+    const nav = document.getElementById('site-nav');
+    let pending = false;
+    function update() {
+      pending = false;
+      const range = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      const afterHero = hero.getBoundingClientRect().bottom <= nav.offsetHeight;
+      const beforeForm = inquiry.getBoundingClientRect().top > window.innerHeight;
+      bar.style.transform = 'scaleX(' + progress + ')';
+      link.hidden = !(afterHero && beforeForm);
+    }
+    function schedule() {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(update);
+    }
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    new ResizeObserver(schedule).observe(document.body);
+    update();
+  }
+
   /* === STICKY NAV === */
   function initNav() {
     const nav = document.getElementById('site-nav');
@@ -1227,6 +1293,7 @@
     initHeroVideo();
     initHeroMute();
     initShowreelOverlay();
+    initStudioStats();
     renderServices();
     initServiceModal();
 
@@ -1251,6 +1318,7 @@
 
     // Intersection observer reveal AFTER rendering cards
     initReveal();
+    initHomeScroll();
 
     // GSAP after libs loaded
     setTimeout(initGSAP, 100);

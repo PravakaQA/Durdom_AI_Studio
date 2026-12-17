@@ -8,6 +8,10 @@ window.DURDOM_ASSETS = {
   showreelLoop: "",    // Cloudinary MP4/WebM, немой луп 10–15 с для портфолио
   showreelPoster: "",  // Постер лупа 16:9. Если пусто, используется heroPoster.
 
+  // Только подтверждённые показатели студии. Формат записи:
+  // { value: число, suffix: "единица измерения", label: "подпись" }
+  studioStats: [], // Пустой список полностью скрывает блок под первым экраном.
+
   // Featured-кейс OG Buda (вертикаль, звук по клику)
   ogBuda: { video: "", poster: "", vertical: true, sound: true, title: "OG Buda — Dark Fantasy" },
 

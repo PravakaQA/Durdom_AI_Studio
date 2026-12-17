@@ -120,6 +120,8 @@ section { padding: 96px 0; position: relative; }
 .wordmark span.reveal-letter { display: inline-block; opacity: 0; transform: translateY(120%); animation: letter .7s forwards cubic-bezier(.2,.75,.15,1); }
 .bar { width: 120px; height: 6px; background: var(--red); margin: 26px auto 0; border-radius: 3px;
   transform: scaleX(0); transform-origin: center; animation: grow .7s .75s forwards cubic-bezier(.2,.7,.2,1); }
+#hero .sub { text-wrap: balance; color: var(--ink); text-shadow: 0 1px 12px #000; }
+#hero .hero__overlay { position: absolute; inset: 0; background: radial-gradient(ellipse, rgba(0,0,0,.54), transparent 80%); }
 .sub { margin-top: 26px; font-size: clamp(14px,1.7vw,18px); color: var(--muted); line-height: 1.6; max-width: 620px; margin-left: auto; margin-right: auto;
   opacity: 0; transform: translateY(14px); animation: rise .8s .95s forwards cubic-bezier(.2,.7,.2,1); }
 .cta { margin-top: 36px; display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
@@ -133,6 +135,51 @@ section { padding: 96px 0; position: relative; }
 @keyframes rise { to { opacity:1; transform:translateY(0) } }
 @keyframes letter { to { opacity:1; transform:translateY(0) } }
 @keyframes grow { to { transform:scaleX(1) } }
+
+/* Home page progress and Telegram link */
+.scroll-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1001;
+  height: 2px;
+  background: var(--red);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+.project-link:not([hidden]) {
+  position: fixed;
+  right: 32px;
+  bottom: 24px;
+  z-index: 990;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 24px;
+  border-radius: var(--radius-btn);
+  background: var(--red);
+  color: white;
+  font-weight: 600;
+  box-shadow: 0 8px 32px rgba(0,0,0,.5), 0 0 24px var(--red-glow);
+  transition: background .25s;
+}
+.project-link:hover { background: var(--red-deep); }
+body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showreel-overlay[open]) .project-link { visibility: hidden; }
+@media (max-width: 768px) {
+  .project-link:not([hidden]) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  #hero .hero__inner { padding-bottom: 108px; }
+  #hero .chips { bottom: 28px; padding: 0 54px; letter-spacing: .1em; }
+  #hero .hero-mute-toggle { right: 8px; }
+  #hero .sub { font-size: 16px; }
+}
+#studio-stats { padding: 48px 0; border-top: 1px solid var(--line); background: var(--void); }
+.studio-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 32px; }
+.studio-stats > div { display: flex; flex-direction: column-reverse; gap: 12px; align-items: center; text-align: center; }
+.studio-stats dt { font: 500 12px/1.5 var(--font-mono); text-transform: uppercase; letter-spacing: .12em; }
+.studio-stats dd { font: 700 clamp(28px, 3.5vw, 52px)/1.1 var(--font-display); color: var(--red); font-variant-numeric: tabular-nums; }
+.studio-stats dt, .studio-stats dd { max-width: 100%; overflow-wrap: anywhere; }
 
 /* Showreel overlay */
 #showreel-play-btn[hidden] { display: none; }
