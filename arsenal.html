@@ -321,17 +321,20 @@
         <div class="modal__section" id="modal-for-section"><span>Для кого</span><p id="modal-for"></p></div>
         <div class="modal__section" id="modal-access-section"><span>Доступ</span><p id="modal-access"></p></div>
         <div class="modal__section"><span>Технические данные</span><div class="modal__tags" id="modal-tags"></div></div>
-        <button class="btn btn--primary btn--full" id="modal-buy">Купить / Получить доступ <span>→</span></button>
-        <div class="trust-badge" id="modal-trust-badge">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g fill="#e11d2a">
-              <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
-              <circle cx="16" cy="16" r="4"/>
-            </g>
-          </svg>
-          <span>Защищено Cryptomus</span>
+        <a id="modal-notify" class="btn btn--primary btn--full" target="_blank" rel="noopener" hidden>Скоро · Узнать первым <span aria-hidden="true">→</span></a>
+        <div id="modal-order">
+          <button class="btn btn--primary btn--full" id="modal-buy">Купить / Получить доступ <span>→</span></button>
+          <div class="trust-badge" id="modal-trust-badge">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g fill="#e11d2a">
+                <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
+                <circle cx="16" cy="16" r="4"/>
+              </g>
+            </svg>
+            <span>Защищено Cryptomus</span>
+          </div>
+          <div class="pricing-footnote-sec">Оплата криптовалютой через Cryptomus. Доступ выдаётся вручную в Telegram после оплаты.</div>
         </div>
-        <div class="pricing-footnote-sec">Оплата криптовалютой через Cryptomus. Доступ выдаётся вручную в Telegram после оплаты.</div>
       </div>
     </div>
   </div>

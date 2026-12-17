@@ -27,6 +27,22 @@ window.DURDOM_ASSETS = {
     // { name: "Реналь", role: "KOLDI", text: "Отзыв...", avatar: "", source: "Telegram" },
   ],
 
+  // Арсенал. Ключи совпадают с id карточек в script.js.
+  // available: false — «Скоро» и ссылка на Telegram вместо покупки.
+  // cover — обложка карточки и окна. loop — URL записи экрана (MP4/WebM, 6–10 с).
+  // demo — URL видео по шагам: загрузка фото, работа воркфлоу, результат.
+  // Оставляй "" на месте пропущенного видео, чтобы не сдвигать подписи.
+  products: {
+    higgsfield:   { available: true, cover: "cover-higgsfield.png",   loop: "" },
+    animator1:    { available: true, cover: "cover-animator.png",     loop: "" },
+    animator21:   { available: true, cover: "cover-animator.png",     loop: "", demo: ["", "", ""] },
+    xmode:        { available: true, cover: "cover-xmode.png",        loop: "", demo: ["", "", ""] },
+    community:    { available: true, cover: "cover-community.png",    loop: "" },
+    fansly:       { available: true, cover: "cover-fansly.png",       loop: "" },
+    verification: { available: true, cover: "cover-verification.png", loop: "" },
+    consultation: { available: true, cover: "cover-consultation.png", loop: "" }
+  },
+
   // Арсенал / OFM медиа (arsenal.html). nsfw:true покажет плашку 18+
   arsenalMedia: [
     // { type: "image", src: "/img/arsenal-01.jpg", title: "", nsfw: false },

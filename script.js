@@ -35,7 +35,7 @@
       id: 'higgsfield', category: 'COURSE / VIDEO', title: 'Higgsfield AI Video Course', cardTitle: 'HIGGSFIELD COURSE',
       price: 50, oldPrice: 70, badges: ['COURSE', 'NEW'],
       short: 'Практический курс по генерации AI-видео в Higgsfield: сцены, движение камеры, референсы, промпты. Выходишь с готовым пайплайном под контент.',
-      coverLabel: 'HIGGSFIELD\nCOURSE', coverImage: 'cover-higgsfield.png',
+      coverLabel: 'HIGGSFIELD\nCOURSE',
       tags: ['Higgsfield', 'AI video', 'Motion', 'Prompts', 'Reels', 'TikTok'],
       description: 'Практические видео-уроки по Higgsfield — от основ до продвинутых техник. Научишься управлять сценами, движением камеры, работать с референсами и писать точные промпты. На выходе — рабочий пайплайн под коммерческий AI-контент.',
       features: ['Основы Higgsfield: интерфейс, логика, возможности', 'Генерация видео по референсам и без', 'Управление движением камеры и персонажей', 'Сцены, композиция, переходы', 'Промпты под разные форматы: Reels, TikTok, Shorts', 'Разбор ошибок новичков', 'Полный пайплайн под AI-контент', 'Примеры под коммерческое использование'],
@@ -47,7 +47,7 @@
       id: 'animator1', category: 'WORKFLOW / VIDEO', title: 'Animator V1', cardTitle: 'ANIMATOR V1',
       price: 70, oldPrice: 100, badges: ['SALE'],
       short: 'Базовая версия видео-пайплайна: image-to-video, motion, динамичные сцены. Идеальный старт для генерации AI-видео под Reels и TikTok.',
-      coverLabel: 'ANIMATOR\nV1', coverImage: 'cover-animator.png',
+      coverLabel: 'ANIMATOR\nV1',
       tags: ['Video', 'Lipsync', 'I2V', 'Basic motion', 'ComfyUI'],
       description: 'Animator V1 — стабильная базовая версия видео-пайплайна в ComfyUI. Image-to-video, базовый motion, динамичные сцены. Подходит для старта: быстро разворачиваешь, получаешь результат, набиваешь руку.',
       features: ['Image-to-Video генерация', 'Базовый motion и динамика', 'Lipsync и мимика лица', 'Стабильный результат на каждом запуске', 'Простые сцены и движения', 'NSFW без ограничений', 'Работает на доступных GPU (RTX 3090+)', 'Подходит для старта и обучения'],
@@ -59,7 +59,7 @@
       id: 'animator21', category: 'WORKFLOW / VIDEO', title: 'Animator V2.1', cardTitle: 'ANIMATOR V2.1',
       price: 100, oldPrice: 200, badges: ['HIT', 'SALE'],
       short: 'Топовый видео-пайплайн: lipsync, мимика, motion, танцы. Готовые ComfyUI-workflow под Vast.ai, template-система без ручной сборки нод.',
-      coverLabel: 'ANIMATOR\nV2.1', coverImage: 'cover-animator.png',
+      coverLabel: 'ANIMATOR\nV2.1',
       tags: ['Video animation', 'Lipsync', 'Dance', 'Image-to-Video', 'ComfyUI', 'Vast.ai'],
       description: 'Animator V2.1 — флагманский видео-пайплайн DURDOM. Реалистичные видео до 30 секунд в ComfyUI: lipsync, мимика, танцы, image-to-video, сложные динамические сцены. Template-система — запускаешь без ручной сборки нод.',
       features: ['Видео до 30 секунд с высокой стабильностью', 'Фотореализм: кожа, волосы, одежда, свет, отражения', 'Lipsync и мимика лица', 'Image-to-Video любого референса', 'Танцы, динамика, разговорные сцены', 'Работает без обязательного LoRA', 'NSFW без ограничений', 'Template-система: запуск без ручной сборки'],
@@ -71,7 +71,7 @@
       id: 'xmode', category: 'WORKFLOW / IMAGE', title: 'X-MODE V2.1', cardTitle: 'X-MODE V2.1',
       price: 100, oldPrice: 200, badges: ['HIT', '18+', 'SALE'],
       short: 'Фотореалистичная генерация: работа с референсами, LoRA, детальный контроль позы и света. Уровень реализма студийного качества.',
-      coverLabel: 'X-MODE\nV2.1', coverImage: 'cover-xmode.png',
+      coverLabel: 'X-MODE\nV2.1',
       tags: ['Image', 'NSFW', 'Photorealism', 'T2I', 'I2I', 'LoRA', 'Upscaling'],
       description: 'X-MODE V2.1 — система генерации фотореалистичных изображений студийного уровня. Работа через LoRA, точный контроль позы, света, композиции. Кожа, глаза, волосы — всё на уровне, который не отличишь от реального фото.',
       features: ['Фотореализм: кожа, глаза, волосы, текстуры, свет', 'Высокая точность относительно референса', 'Работа через кастомные LoRA', 'Text-to-Image и Image-to-Image', 'Улучшенная детализация глаз и кожи', 'Апскейл и постобработка', 'Полный контроль позы, света и композиции', 'NSFW без ограничений'],
@@ -83,7 +83,7 @@
       id: 'community', category: 'COMMUNITY / ACCESS', title: 'Private Community', cardTitle: 'PRIVATE COMMUNITY',
       price: 190, oldPrice: 400, badges: ['CORE', 'SALE'],
       short: 'Закрытый доступ к экосистеме DURDOM: все материалы, обновления, поддержка, разборы рабочих связок и кейсов.',
-      coverLabel: 'CORE\nACCESS', coverImage: 'cover-community.png',
+      coverLabel: 'CORE\nACCESS',
       tags: ['Community', 'Workflows', 'Guides', 'Support', 'AI OFM', 'Updates'],
       description: 'Private Community — полный доступ к экосистеме DURDOM. Все workflows, гайды, обновления, закрытый чат, поддержка. Не просто «канал с файлами» — это рабочая система с разборами кейсов и живой помощью.',
       features: ['Доступ к Animator V2.1', 'Доступ к X-MODE V2.1', 'Гайды по LoRA-тренингу', 'Гайды по AI OFM и монетизации', 'Гайды по Fanvue / Fansly / чаттингу', 'Разборы рабочих кейсов', 'Инструкции по VPN и инфраструктуре', 'Регулярные обновления', 'Закрытый чат с участниками', 'Прямая поддержка'],
@@ -95,7 +95,7 @@
       id: 'fansly', category: 'SYSTEM / TRAFFIC', title: 'Fansly-связка: прямой трафик без инсты', cardTitle: 'FANSLY-СВЯЗКА',
       price: 100, oldPrice: null, badges: ['NEW'],
       short: 'Внутренняя система FYP Fansly: прямой трафик клиентов в нише без прогрева инсты. Быстрый выход на заработок с AI-аватаром.',
-      coverLabel: 'FANSLY\nСВЯЗКА', coverImage: 'cover-fansly.png',
+      coverLabel: 'FANSLY\nСВЯЗКА',
       tags: ['Fansly', 'FYP', 'Traffic', 'AI OFM', 'Monetization', 'System'],
       description: 'Связка по внутренней системе FYP Fansly — прямой трафик клиентов в нише без прогрева инсты и лишней мороки. Быстрый выход на заработок. Внутри: настройка связки + тонкости и обход подводных камней с ограничениями по AI-реализму.',
       features: ['Настройка связки под Fansly FYP', 'Прямой трафик без Instagram', 'Обход ограничений по AI-реализму', 'Быстрый выход на первых клиентов', 'Тонкости и подводные камни', 'Формат: созвон или переписка'],
@@ -107,7 +107,7 @@
       id: 'verification', category: 'SERVICE / VERIFY', title: 'Верификации: Fanvue / Fansly / Stacked', cardTitle: 'ВЕРИФИКАЦИИ',
       price: null, oldPrice: null, badges: ['NEW'],
       short: 'Помощь с прохождением верификаций аккаунтов на платформах: Fanvue, Fansly, Stacked и других.',
-      coverLabel: 'VERIFY\nACCESS', coverImage: 'cover-verification.png',
+      coverLabel: 'VERIFY\nACCESS',
       tags: ['Verification', 'Fanvue', 'Fansly', 'Stacked', 'AI OFM'],
       description: 'Помощь с прохождением верификаций аккаунтов на платформах. Знаем подводные камни, обходы и рабочие схемы. Каждая платформа — свои нюансы, помогаем пройти без отказов.',
       features: ['Верификация на Fanvue', 'Верификация на Fansly', 'Верификация на Stacked', 'Помощь с другими платформами', 'Знание подводных камней и обходов', 'Индивидуальный подход к каждый кейсу'],
@@ -119,7 +119,7 @@
       id: 'consultation', category: 'SERVICE / PERSONAL', title: 'Консультация', cardTitle: 'КОНСУЛЬТАЦИЯ',
       price: null, oldPrice: null, badges: [],
       short: 'Персональный разбор твоей задачи или системы. Созвон или переписка — разберём конкретно твою ситуацию.',
-      coverLabel: 'CONSULT', coverImage: 'cover-consultation.png',
+      coverLabel: 'CONSULT',
       tags: ['Consultation', 'Personal', 'Strategy', 'AI OFM', 'System'],
       description: 'Персональная консультация — разбор конкретно твоей задачи, системы или проблемы. Не шаблонный совет, а анализ твоей ситуации с конкретными рекомендациями и планом действий.',
       features: ['Анализ текущей ситуации', 'Конкретные рекомендации под твой кейс', 'Разбор узких мест и ошибок', 'План действий', 'Формат: созвон 30–60 минут или переписка'],
@@ -543,14 +543,19 @@
     grid.innerHTML = productOrder.map(id => {
       const p = products[id];
       if (!p) return '';
-      const badges = p.badges.map(b => `<span class="badge badge--${b.toLowerCase().replace('+','')}">${b}</span>`).join('');
+      const { cover, available } = A.products?.[id] || {};
+      const labels = available === false ? p.badges.filter(b => b !== 'SALE') : p.badges;
+      const badges = labels.map(b => `<span class="badge badge--${b.toLowerCase().replace('+','')}">${b}</span>`).join('');
       const tags = p.tags.slice(0, 4).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       const priceStr = p.price === null ? 'По запросу' : (p.price === 0 ? 'FREE' : `$${p.price}`);
-      const oldStr = p.oldPrice ? `<s>$${p.oldPrice}</s>` : '';
+      const oldStr = p.oldPrice && available !== false ? `<s>$${p.oldPrice}</s>` : '';
       return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
-          ${p.coverImage ? `<img class="product-card__cover-img" src="${p.coverImage}" alt="${p.title}" loading="lazy" />` : ''}
-          <div class="product-card__badges">${badges}</div>
+          ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : ''}
+          <div class="product-card__badges">
+            ${available === false ? '<span class="badge badge--soon">Скоро</span>' : ''}
+            ${badges}
+          </div>
         </div>
         <div class="product-card__body">
           <div class="product-card__price"><strong>${priceStr}</strong>${oldStr}</div>
@@ -620,18 +625,20 @@
     function openProduct(id) {
       const p = products[id];
       if (!p) return;
+      const { cover, available } = A.products?.[id] || {};
+      const comingSoon = available === false;
       document.getElementById('modal-title').textContent = p.title;
       document.getElementById('modal-category').textContent = p.category;
       const priceEl = document.getElementById('modal-price');
       priceEl.textContent = p.price === null ? 'По запросу' : (p.price === 0 ? 'FREE' : `$${p.price}`);
       const oldEl = document.getElementById('modal-old-price');
       oldEl.textContent = p.oldPrice ? `$${p.oldPrice}` : '';
-      oldEl.style.display = p.oldPrice ? '' : 'none';
-      document.getElementById('modal-discount').style.display = p.oldPrice ? '' : 'none';
+      oldEl.hidden = !p.oldPrice || comingSoon;
+      document.getElementById('modal-discount').hidden = oldEl.hidden;
       document.getElementById('modal-description').textContent = p.description;
       document.getElementById('modal-features').innerHTML = p.features.map(f => `<li>${f}</li>`).join('');
       document.getElementById('modal-tags').innerHTML = p.tags.map(t => `<span>${t}</span>`).join('');
-      setModalCover(document.getElementById('modal-cover'), p.coverImage);
+      setModalCover(document.getElementById('modal-cover'), cover);
       const runsS = document.getElementById('modal-runs-section');
       const runsP = document.getElementById('modal-runs');
       if (p.runs) { runsS.style.display = ''; runsP.textContent = p.runs; } else { runsS.style.display = 'none'; }
@@ -641,7 +648,11 @@
       const accS = document.getElementById('modal-access-section');
       const accP = document.getElementById('modal-access');
       if (p.access) { accS.style.display = ''; accP.textContent = p.access; } else { accS.style.display = 'none'; }
-      // Buy button: change text for "по запросу" items
+      const notify = document.getElementById('modal-notify');
+      notify.href = TELEGRAM_URL;
+      notify.hidden = !comingSoon;
+      document.getElementById('modal-order').hidden = comingSoon;
+      modal.querySelector('.pricing-footnote-sec').hidden = p.price === null;
       const buyBtn = document.getElementById('modal-buy');
       const trustBadge = document.getElementById('modal-trust-badge');
       if (buyBtn) {
@@ -669,6 +680,7 @@
     if (buyBtn) {
       buyBtn.addEventListener('click', async () => {
         // Telegram action
+        if (buyBtn.closest('[hidden]')) return;
         if (buyBtn.dataset.action === 'telegram') {
           window.open(TELEGRAM_URL, '_blank');
           return;
