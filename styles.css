@@ -843,22 +843,30 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
 .calc-label { display: block; margin-bottom: 8px; }
 .calc-select { position: relative; }
 .calc-select svg { position: absolute; right: 14px; top: calc(50% - 10px); pointer-events: none; color: var(--ink); }
-.calc-select select, .calc-stepper, .calc-options label {
+.calc-select, .calc-stepper, .calc-options label {
   background: var(--base);
   border: 1px solid #35353c;
   border-radius: 10px;
   color: var(--ink);
 }
+/* Keep the native picker, with a wrapping caption for long service names. */
 .calc-select select {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  display: block;
-  appearance: none;
-  padding: 0 40px 0 14px;
-  height: 50px;
-  cursor: pointer;
+  height: 100%;
   font: 500 16px var(--font-body);
-  text-overflow: ellipsis;
+  cursor: pointer;
+  opacity: 0;
 }
+.calc-select span {
+  display: block;
+  padding: 13px 42px 13px 14px;
+  font: 500 16px/1.4 var(--font-body);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.calc-select:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 .calc-controls > *, .calc-controls fieldset { min-width: 0; }
 .calc-controls fieldset { border: 0; }
 .calc-options { display: flex; gap: 8px; }
@@ -879,7 +887,7 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
 }
 .calc-options input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .calc-options label:has(:checked) { background: #301417; border-color: var(--red); color: white; }
-.calc-options label:has(:focus-visible), .calc-panel :is(select, button, a):focus-visible {
+.calc-options label:has(:focus-visible), .calc-panel :is(button, a):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }

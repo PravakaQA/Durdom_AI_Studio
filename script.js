@@ -1316,7 +1316,7 @@
 
     for (const id of serviceOrder) {
       const item = services[id];
-      service.add(new Option(item.cardTitle || item.title, id));
+      service.add(new Option(item.title, id));
     }
     service.value = 'video';
 
@@ -1328,7 +1328,7 @@
       const label = volume.querySelector('label').textContent;
       // Read the displayed card rate, or the selected upgrade in the same price list.
       const price = index ? variant.price : item.cardPrice;
-      const amount = Number(price.match(/\$(\d+)/)?.[1]);
+      const amount = Number(price.match(/\$(\d+)(?=\s|$)/)?.[1]);
       const step = Number(quantity.step);
       const value = single ? 1 : quantity.valueAsNumber;
       const cost = amount * (value / step);
@@ -1364,6 +1364,7 @@
 
     function selectService() {
       const item = services[service.value];
+      service.nextElementSibling.textContent = item.title;
       const seconds = Number(item.cardPrice.match(/\/\s*(\d+)\s*сек/)?.[1]);
       const step = seconds || 1;
       const single = item.id === 'trial';
