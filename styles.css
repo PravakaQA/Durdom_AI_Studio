@@ -495,6 +495,11 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
 .showreel-tab:disabled { cursor: default; opacity: .6; }
 .showreel-tab.is-active, .showreel-tab:enabled:hover { background: var(--red); color: #fff; border-color: var(--red); }
 .showreel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
+.showreel-grid.is-horizontal { display: block; }
+.works-viewport { overflow: clip; padding: 28px 0; overflow-clip-margin: 12px; }
+.works-track { position: relative; display: flex; gap: 20px; }
+.works-track .showreel-card { flex: 0 0 46%; min-width: 0; }
 .showreel-card { border-radius: var(--radius-card); overflow: hidden; position: relative; aspect-ratio: 16/9; background: var(--surface); border: 1px solid var(--line); transition: all .4s var(--ease); cursor: pointer; }
 .showreel-card img, .showreel-card video { width: 100%; height: 100%; object-fit: cover; }
 .showreel-card__overlay { position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; background: linear-gradient(transparent, rgba(8,8,10,.9)); }

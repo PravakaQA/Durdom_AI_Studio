@@ -1432,6 +1432,61 @@
     document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
   }
 
+  // Leave the comparison and category controls in normal document flow.
+  function pinWorks(grid, cards) {
+    if (!canAnimatePointer() || !window.gsap || !window.ScrollTrigger) return;
+    const visible = cards.filter(card => !card.hidden);
+    if (visible.length < 3) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    const viewport = document.createElement('div');
+    const track = document.createElement('div');
+    viewport.className = 'works-viewport';
+    track.className = 'works-track';
+    grid.classList.add('is-horizontal');
+    grid.append(viewport);
+    viewport.append(track);
+    track.append(...cards);
+
+    // Layout offsets ignore the hovered card's tilt and the track's current transform.
+    const last = visible[visible.length - 1];
+    const distance = () => last.offsetLeft + last.offsetWidth - track.clientWidth;
+    const tween = gsap.to(track, {
+      x: () => -distance(),
+      ease: 'none',
+      scrollTrigger: {
+        id: 'works-track',
+        // Rebuilt filters must refresh after the anatomy pin and before sections below.
+        refreshPriority: .5,
+        trigger: viewport,
+        pin: true,
+        start: 'center 54%',
+        end: () => '+=' + distance(),
+        scrub: true,
+        invalidateOnRefresh: true
+      }
+    });
+
+    // Tab and Shift+Tab must be able to reach cards outside the clipped viewport.
+    track.addEventListener('focusin', event => {
+      const card = event.target.closest('.showreel-card:focus-visible');
+      if (!card) return;
+      const bounds = viewport.getBoundingClientRect();
+      const rect = card.getBoundingClientRect();
+      if (rect.left >= bounds.left && rect.right <= bounds.right) return;
+      const offset = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      const left = Math.max(0, Math.min(distance(), offset));
+      window.scrollTo({ top: tween.scrollTrigger.start + left, behavior: 'instant' });
+    });
+
+    return () => {
+      tween.scrollTrigger.kill();
+      tween.kill();
+      viewport.replaceWith(...cards);
+      grid.classList.remove('is-horizontal');
+    };
+  }
+
   /* === PORTFOLIO TABS === */
   function initShowreelTabs() {
     const tabs = document.querySelectorAll('.showreel-tab');
@@ -1442,6 +1497,15 @@
     const limit = grid.id === 'showreel-grid' ? 6 : Infinity;
     const placeholder = grid.querySelector('.showreel-placeholder');
     let available = comparisons;
+    let unpin;
+
+    function syncLayout() {
+      unpin?.();
+      unpin = pinWorks(grid, cards);
+      window.ScrollTrigger?.refresh();
+    }
+
+    if (cards.length >= 3) desktopMotion.addEventListener('change', syncLayout);
 
     function updateTabs() {
       tabs[0].parentElement.style.display = cards.length || available.length ? 'flex' : 'none';
@@ -1472,7 +1536,7 @@
         if (!card.hidden) shown++;
         else card.querySelector('video')?.pause();
       });
-      window.ScrollTrigger?.refresh();
+      syncLayout();
     }
     tabs.forEach(tab => {
       tab.setAttribute('aria-controls', grid.id);
