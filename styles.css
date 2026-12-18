@@ -172,6 +172,9 @@ body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showree
   .project-link:not([hidden]) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
   html:has(#project-link:not([hidden])) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   #hero { min-height: 100svh; }
+  #hero .aurora { animation: none; filter: none; opacity: .35; }
+  #hero .grain { display: none; }
+  #hero :is(.sub, .cta, .chips) { animation: none; transform: none; opacity: 1; }
   #hero .hero__inner { padding-bottom: 108px; }
   #hero .chips { bottom: 28px; padding: 0 54px; letter-spacing: .1em; }
   #hero .hero-mute-toggle { right: 8px; }
@@ -315,7 +318,7 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   align-items: center;
   gap: 16px;
   font: 500 24px/1.2 var(--font-mono);
-  color: var(--red);
+  color: var(--red-text);
   margin-bottom: 24px;
 }
 .process-step__number::after {

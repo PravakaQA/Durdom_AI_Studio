@@ -2,6 +2,7 @@
 // Впиши сюда свои ссылки (Cloudinary) и пути. Пустые слоты скрываются, для работ есть заглушка.
 window.DURDOM_ASSETS = {
   heroVideo:    "https://res.cloudinary.com/dxrureyha/video/upload/v1784269945/IMG_8949_oefkrw.mp4", // презентационное видео для hero (loop, muted) — Cloudinary URL
+  heroVideoMobile: "https://res.cloudinary.com/dxrureyha/video/upload/c_limit,w_960,h_960,q_auto:eco/v1784269945/IMG_8949_oefkrw.mp4", // Тот же ролик для телефонов. При замене heroVideo обнови ссылку или оставь "".
   heroPoster:   "https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg", // Кадр из heroVideo, 3-я секунда. При смене видео обновить и постер.
   presentation: "",                         // полный шоурил СО ЗВУКОМ (для полноэкранного оверлея)
 
