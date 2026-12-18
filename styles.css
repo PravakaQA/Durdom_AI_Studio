@@ -81,7 +81,7 @@ section { padding: clamp(96px, 7.5vw, 128px) 0; position: relative; }
 /* === 7. GLOBAL BACKGROUND === */
 .global-bg { position: fixed; inset: 0; z-index: -2; background: var(--base); }
 .global-bg::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.03) 1px, transparent 1px); background-size: 24px 24px; }
-.global-canvas { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+.global-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 
 /* === 8. NAVIGATION === */
 .site-nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 16px 0; background: rgba(13,13,15,.8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); transition: box-shadow .3s var(--ease); }
@@ -119,7 +119,7 @@ section { padding: clamp(96px, 7.5vw, 128px) 0; position: relative; }
   animation: drift 22s ease-in-out infinite alternate;
 }
 @keyframes drift { 0%{transform:translate(-3%,-2%) scale(1.05)} 50%{transform:translate(4%,3%) scale(1.15)} 100%{transform:translate(-2%,4%) scale(1.08)} }
-.hero__canvas { position: absolute; inset: 0; z-index: 2; display: block; }
+.hero__canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; display: block; }
 .vignette { position: absolute; inset: 0; z-index: 3; pointer-events: none;
   background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0,0,0,.78) 100%); }
 .grain { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
@@ -1211,10 +1211,15 @@ html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
 @media (max-width: 768px) {
   @supports (contain-intrinsic-block-size: auto 420px) {
     main:not(:has(:target)) :is(.product-grid > .product-card, #why, #stack, #faq,
+        #services, #showreel, #process, #calculator, #inquiry,
         #arsenal-method, #arsenal-plans, #ofm-system, #arsenal-faq) {
       content-visibility: auto;
       contain-intrinsic-block-size: auto var(--estimated-height, 1100px);
     }
+    #services { --estimated-height: 4700px; }
+    #showreel, #inquiry { --estimated-height: 850px; }
+    #process { --estimated-height: 580px; }
+    #calculator { --estimated-height: 680px; }
     #services-grid > .product-card { --estimated-height: 420px; }
     #product-grid > .product-card { --estimated-height: 510px; }
     #arsenal-method { --estimated-height: 1800px; }
