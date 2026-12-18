@@ -309,7 +309,7 @@ body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showree
   height: 100%;
   object-fit: cover;
 }
-.anatomy-art canvas, .anatomy-layers svg { display: none; }
+.anatomy-art img[hidden], .anatomy-art canvas, .anatomy-layers svg { display: none; }
 .anatomy-art::after {
   content: "";
   position: absolute;
@@ -345,6 +345,79 @@ body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showree
   .anatomy-layers li { padding: 16px 0 16px 32px; }
   .anatomy-layers h3 { font-size: clamp(14px, 4.2vw, 19px); }
   .anatomy-layers p { margin-top: 5px; }
+}
+
+/* The pinned stage reserves room for the fixed header and Telegram link. */
+/* ScrollTrigger temporarily resets scroll during measurement. That reset must be instant. */
+html:has(#anatomy.is-sequence) { scroll-behavior: auto; }
+#anatomy.is-sequence {
+  padding: 0;
+  height: 100svh;
+  background: radial-gradient(ellipse at center, #44111866, transparent 66%), var(--void);
+}
+.is-sequence .anatomy-stage { display: block; height: 100%; }
+.is-sequence #anatomy-title { position: relative; top: max(13%, 96px); z-index: 1; }
+.is-sequence .anatomy-art {
+  position: absolute;
+  inset: 20% 4% 11%;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+.is-sequence .anatomy-art::after { display: none; }
+.is-sequence .anatomy-art img { object-fit: contain; }
+.is-sequence .anatomy-art canvas { display: block; }
+.is-sequence .anatomy-layers li {
+  padding: 0;
+  border: 0;
+  position: absolute;
+  top: 36%;
+  left: 4%;
+  width: 31%;
+  opacity: 0;
+  text-shadow: 0 2px 12px var(--void), 0 0 24px #000;
+}
+.is-sequence .anatomy-layers li:nth-child(even) { left: auto; right: 4%; text-align: right; }
+.is-sequence .anatomy-layers li:nth-child(n+3) { top: 59%; }
+.is-sequence .anatomy-layers span { position: static; display: block; margin-bottom: 10px; }
+.is-sequence .anatomy-layers svg {
+  display: block;
+  position: absolute;
+  width: 112%;
+  height: clamp(32px, 6vh, 72px);
+  left: 14%;
+  top: 11px;
+  overflow: visible;
+  fill: var(--red);
+}
+.is-sequence .anatomy-layers li:nth-child(even) svg { left: auto; right: 14%; transform: scaleX(-1); }
+.anatomy-layers path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+@media (max-width: 767px) {
+  .is-sequence #anatomy-title { top: max(12%, 80px); }
+  .is-sequence .anatomy-art { inset: max(18%, 104px) 12px 39%; }
+  .is-sequence .anatomy-layers li:nth-child(n) {
+    width: auto;
+    inset: auto 20px max(96px, 14svh);
+    text-align: center;
+  }
+  .is-sequence .anatomy-layers p { margin-inline: auto; }
+  .is-sequence .anatomy-layers span { margin-bottom: 4px; }
+  .is-sequence .anatomy-layers li:nth-child(n) svg {
+    top: -14px;
+    left: 50%;
+    width: clamp(40px, 38svh - 106px, 240px);
+    height: 28px;
+    transform-origin: 0 0;
+    transform: rotate(-90deg);
+  }
+  .is-sequence .anatomy-layers li:nth-child(even) svg { transform: scaleX(-1) rotate(-90deg); }
 }
 
 #studio-stats { padding: 48px 0; border-top: 1px solid var(--line); background: var(--void); }
