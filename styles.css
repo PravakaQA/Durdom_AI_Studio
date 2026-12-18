@@ -964,7 +964,7 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 500;
-  color: var(--red);
+  color: var(--red-text);
   display: flex;
   align-items: center;
   justify-content: space-between;
