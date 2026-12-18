@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="wordmark.js" defer></script>
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -68,23 +69,30 @@
 
       <div class="container hero__inner">
         <div class="content">
-          <div class="tag">AI PRODUCTION STUDIO</div>
-          <h1 class="wordmark">
-            <span class="l1" id="wm-title"></span>
-            <span class="l2">AI STUDIO</span>
+          <div class="tag">01 · AI PRODUCTION STUDIO</div>
+          <h1 class="wordmark" aria-label="DURDOM AI STUDIO">
+            <span class="l1" id="wm-title" aria-hidden="true">DURDOM</span>
+            <span class="l2" aria-hidden="true">AI STUDIO</span>
           </h1>
           <div class="bar"></div>
           <p class="sub">AI-продакшн полного цикла: ролики, визуал и персонажи для артистов, брендов и шоу. Генерация, 3D и реальная съёмка в одной команде.</p>
           <div class="cta">
-            <a href="#inquiry" class="btn btn-primary">Обсудить проект</a>
-            <button class="btn btn-ghost" id="showreel-play-btn" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>Смотреть шоурил</button>
+            <a href="#inquiry" class="btn btn--primary">Обсудить проект
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </a>
+            <button class="btn btn--secondary" id="showreel-play-btn" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>Смотреть шоурил</button>
           </div>
         </div>
-        <!-- Task 5: updated chips -->
-        <div class="chips">Любые форматы и разрешения — от вертикали для соцсетей до 4K+ под LED-экраны · финал под спеки любой площадки</div>
       </div>
+      <div class="chips">Любые форматы и разрешения — от вертикали для соцсетей до 4K+ под LED-экраны · финал под спеки любой площадки</div>
       <!-- Task 8: mute toggle -->
-      <button class="hero-mute-toggle" id="hero-mute-toggle" type="button" aria-label="Включить звук">🔇</button>
+      <button class="hero-mute-toggle" id="hero-mute-toggle" type="button" aria-label="Включить звук" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="sound-off" d="m16 10 5 5m-5 0 5-5"/>
+          <path class="sound-on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
     </section>
 
     <section id="studio-stats" aria-label="Студия в цифрах" hidden>

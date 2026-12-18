@@ -362,20 +362,6 @@
     else { for (const p of parts) { ctx.fillStyle = 'rgba(225,29,42,' + p.a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2); ctx.fill(); } }
   }
 
-  /* === HERO WORDMARK REVEAL === */
-  function initWordmark() {
-    const wm = document.getElementById('wm-title');
-    if (!wm) return;
-    const word = 'DURDOM';
-    [...word].forEach((ch, i) => {
-      const s = document.createElement('span');
-      s.className = 'reveal-letter';
-      s.textContent = ch;
-      s.style.animationDelay = (0.15 + i * 0.05) + 's';
-      wm.appendChild(s);
-    });
-  }
-
   /* === HERO VIDEO BACKGROUND === */
   function initHeroVideo() {
     const wrap = document.getElementById('hero-video-wrap');
@@ -406,7 +392,7 @@
     btn.addEventListener('click', () => {
       vid.muted = !vid.muted;
       if (vid.paused && !vid.muted) vid.play().catch(() => {});
-      btn.textContent = vid.muted ? '🔇' : '🔊';
+      btn.setAttribute('aria-pressed', String(!vid.muted));
       btn.setAttribute('aria-label', vid.muted ? 'Включить звук' : 'Выключить звук');
     });
   }
@@ -1320,6 +1306,8 @@
     function renderGrid(grid) {
       if (!grid) return;
       if (!works.length) {
+        // Keep the portfolio page's existing inquiry link in the empty state.
+        if (grid.querySelector('.showreel-placeholder')) return;
         grid.innerHTML = `<div class="showreel-placeholder reveal is-visible"><div class="section-label">СКОРО</div><p>Кейсы обновляются</p></div>`;
         return;
       }
@@ -1595,6 +1583,59 @@
   }
 
   /* === GSAP ANIMATIONS === */
+  // Keep one animation clock and leave touch scrolling and nested dialogs native.
+  function initSmoothScroll() {
+    if (!window.gsap || !window.ScrollTrigger) return;
+    const desktop = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const overlays = document.querySelectorAll('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay');
+    let lenis, loading = false;
+    const tick = seconds => lenis.raf(seconds * 1000);
+    const syncLock = () => {
+      if ([...overlays].some(el => el.matches('.is-open, [open]'))) lenis.stop();
+      else lenis.start();
+    };
+    const observer = new MutationObserver(syncLock);
+
+    function syncScroll() {
+      if (desktop.matches && !lenis && !loading) {
+        if (!window.Lenis) {
+          loading = true;
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/lenis@1.3.17/dist/lenis.min.js';
+          script.integrity = 'sha384-4EgXbGZLDwcPHcRGrHOxm1OvumWUqhr/ts6eapdZnak6ORZAsSE3fMd0niykaSkw';
+          script.crossOrigin = 'anonymous';
+          script.onload = () => {
+            loading = false;
+            if (window.Lenis) syncScroll();
+          };
+          script.onerror = () => { loading = false; };
+          document.head.appendChild(script);
+          return;
+        }
+        gsap.registerPlugin(ScrollTrigger);
+        lenis = new Lenis({
+          autoRaf: false,
+          lerp: 0.12,
+          prevent: el => el.matches?.('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay, textarea, select')
+        });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        overlays.forEach(el => observer.observe(el, { attributeFilter: ['class', 'open'] }));
+        syncLock();
+      } else if (!desktop.matches && lenis) {
+        observer.disconnect();
+        gsap.ticker.remove(tick);
+        gsap.ticker.lagSmoothing(500, 33);
+        lenis.destroy();
+        lenis = null;
+      }
+    }
+
+    desktop.addEventListener('change', syncScroll);
+    syncScroll();
+  }
+
   function initGSAP() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1611,13 +1652,13 @@
     });
     // Service cards v2
     gsap.utils.toArray('.service-card-v2').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
       const delay = Math.min(i, 2) * 0.06;
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Stack rows
@@ -1627,12 +1668,12 @@
     });
     // OFM blocks
     gsap.utils.toArray('.ofm-card, .problem-col, .system-item, .audience-card').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Drive cards
     gsap.utils.toArray('.drive-card').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
   }
@@ -1642,11 +1683,11 @@
     // Shared across all pages
     initGlobalCanvas();
     initNav();
+    initSmoothScroll();
     initCardKeyboard();
 
     // index.html specific
     initHeroCanvas();
-    initWordmark();
     initHeroVideo();
     initHeroMute();
     initShowreelOverlay();
