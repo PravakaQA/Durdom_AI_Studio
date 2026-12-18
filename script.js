@@ -1500,9 +1500,11 @@
     let unpin;
 
     function syncLayout() {
+      const focusedCard = grid.querySelector('.showreel-card:focus');
       unpin?.();
       unpin = pinWorks(grid, cards);
       window.ScrollTrigger?.refresh();
+      if (focusedCard && !focusedCard.hidden) focusedCard.focus({ preventScroll: true });
     }
 
     if (cards.length >= 3) desktopMotion.addEventListener('change', syncLayout);
@@ -1860,6 +1862,8 @@
       if (hovered !== card) {
         releaseCard();
         card = hovered;
+        // Opt into the tilt transition only after interaction, leaving GSAP entrances intact.
+        card?.classList.add('is-magnetic');
       }
       if (card) {
         const box = card.getBoundingClientRect();
@@ -1935,7 +1939,6 @@
   // Keep one animation clock and leave touch scrolling and nested dialogs native.
   function initSmoothScroll() {
     if (!window.gsap || !window.ScrollTrigger) return;
-    const desktop = desktopMotion;
     const overlays = document.querySelectorAll('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay');
     let lenis, loading = false;
     const tick = seconds => lenis.raf(seconds * 1000);
@@ -1946,7 +1949,7 @@
     const observer = new MutationObserver(syncLock);
 
     function syncScroll() {
-      if (desktop.matches && !lenis && !loading) {
+      if (desktopMotion.matches && !lenis && !loading) {
         if (!window.Lenis) {
           loading = true;
           const script = document.createElement('script');
@@ -1972,7 +1975,7 @@
         gsap.ticker.lagSmoothing(0);
         overlays.forEach(el => observer.observe(el, { attributeFilter: ['class', 'open'] }));
         syncLock();
-      } else if (!desktop.matches && lenis) {
+      } else if (!desktopMotion.matches && lenis) {
         observer.disconnect();
         gsap.ticker.remove(tick);
         gsap.ticker.lagSmoothing(500, 33);
@@ -1981,7 +1984,7 @@
       }
     }
 
-    desktop.addEventListener('change', syncScroll);
+    desktopMotion.addEventListener('change', syncScroll);
     syncScroll();
   }
 
