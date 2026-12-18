@@ -196,6 +196,9 @@
     if (animate || hadSequence) window.ScrollTrigger?.refresh();
   }
 
+  document.addEventListener('motionready', () => {
+    if (assets.anatomy?.[small.matches ? 'mobile' : 'desktop']?.base) configure();
+  }, { once: true });
   small.addEventListener('change', configure);
   reduced.addEventListener('change', configure);
   configure();

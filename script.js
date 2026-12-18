@@ -1523,7 +1523,10 @@
       if (focusedCard && !focusedCard.hidden) focusedCard.focus({ preventScroll: true });
     }
 
-    if (cards.length >= 3) desktopMotion.addEventListener('change', syncLayout);
+    if (cards.length >= 3) {
+      desktopMotion.addEventListener('change', syncLayout);
+      document.addEventListener('motionready', syncLayout, { once: true });
+    }
 
     function updateTabs() {
       tabs[0].parentElement.style.display = cards.length || available.length ? 'flex' : 'none';
@@ -1951,6 +1954,39 @@
     strip.addEventListener('pointerleave', changeSpeed);
   }
 
+  // Only desktop entrances and configured frame sequences need the animation libraries.
+  function initMotion() {
+    const wide = matchMedia('(min-width: 769px)');
+    const mobile = matchMedia('(max-width: 767px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let loading = false;
+
+    function load() {
+      const frames = A.anatomy?.[mobile.matches ? 'mobile' : 'desktop'];
+      const sequence = document.getElementById('anatomy') && frames?.base?.trim() && frames.count > 1;
+      if (loading || reduce.matches || (!wide.matches && !sequence)) return;
+      loading = true;
+
+      function ready() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        initSmoothScroll();
+        document.dispatchEvent(new Event('motionready'));
+        initGSAP();
+      }
+
+      if (window.gsap && window.ScrollTrigger) return ready();
+      for (const file of ['gsap', 'ScrollTrigger']) {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/' + file + '.min.js';
+        script.async = false;
+        if (file === 'ScrollTrigger') script.onload = ready;
+        document.head.appendChild(script);
+      }
+    }
+    for (const query of [wide, mobile, reduce]) query.addEventListener('change', load);
+    load();
+  }
+
   /* === GSAP ANIMATIONS === */
   // Keep one animation clock and leave touch scrolling and nested dialogs native.
   function initSmoothScroll() {
@@ -2051,7 +2087,6 @@
     // Shared across all pages
     initGlobalCanvas();
     initNav();
-    initSmoothScroll();
     initCardKeyboard();
 
     // index.html specific
@@ -2091,7 +2126,6 @@
     initReveal();
     initHomeScroll();
 
-    // GSAP after libs loaded
-    setTimeout(initGSAP, 100);
+    initMotion();
   });
 })();

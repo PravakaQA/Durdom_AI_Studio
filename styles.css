@@ -2271,3 +2271,18 @@ html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
 @media (max-width: 520px) {
   .hero__cta-group .btn { width: 100%; padding-inline: 12px; }
 }
+
+/* Avoid repainting the fixed navigation over video on phones. */
+@media (max-width: 768px) {
+  .site-nav { background: #0d0d0ff5; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .page-works #works .section-head, .page-works .showreel-placeholder, .page-works .drive-cards-grid {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .site-footer { content-visibility: auto; contain-intrinsic-block-size: auto 500px; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  #service-modal.is-open .modal__dialog { animation: open-service .28s var(--ease); }
+}
+@keyframes open-service { from { opacity: 0; transform: scale(.96); } }
