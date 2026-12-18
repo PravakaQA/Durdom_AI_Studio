@@ -397,12 +397,29 @@
     const poster = (mobile && A.heroPosterMobile?.trim()) || A.heroPoster;
     if (A.heroVideo) {
       if (poster) vid.poster = poster;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const overlay = document.getElementById('showreel-overlay');
+      let inView = false;
+      vid.preload = 'none';
       vid.src = (mobile && A.heroVideoMobile?.trim()) || A.heroVideo;
-      if (poster && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        vid.preload = 'none';
-        return;
+
+      // Let the browser lay out the hero before starting the decoder. Keep the
+      // soundtrack under user control and never start two players together.
+      function syncHero() {
+        if (document.hidden || overlay?.open || (vid.muted && (!inView || (poster && reduced.matches)))) {
+          vid.pause();
+        } else {
+          vid.play().catch(() => {});
+        }
       }
-      vid.play().catch(() => {});
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncHero();
+      }).observe(wrap);
+      document.addEventListener('visibilitychange', syncHero);
+      reduced.addEventListener('change', syncHero);
+      vid.addEventListener('volumechange', syncHero);
+      overlay?.addEventListener('close', syncHero);
     } else if (poster) {
       wrap.style.background = `url(${poster}) center/cover no-repeat`;
       vid.style.display = 'none';
@@ -439,7 +456,6 @@
     const loopSource = A.showreelLoop?.trim();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
-    let resumeHero = false;
 
     function syncLoop() {
       if (!visible || overlay.open || reduced.matches || document.hidden) {
@@ -468,7 +484,6 @@
 
     function open() {
       if (overlay.open) return;
-      resumeHero = hero && !hero.paused;
       hero?.pause();
       loop.pause();
       video.src = source;
@@ -490,7 +505,6 @@
       video.pause();
       video.removeAttribute('src');
       video.load();
-      if (resumeHero) hero.play().catch(() => {});
       syncLoop();
     });
   }
