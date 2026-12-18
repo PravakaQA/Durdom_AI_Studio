@@ -1324,11 +1324,30 @@
     if (!grid) return;
     const cards = [...grid.querySelectorAll('.showreel-card')];
     const limit = grid.id === 'showreel-grid' ? 6 : Infinity;
+    const placeholder = grid.querySelector('.showreel-placeholder');
+    let available = comparisons;
+
+    function updateTabs() {
+      tabs[0].parentElement.style.display = cards.length || available.length ? 'flex' : 'none';
+      if (placeholder) placeholder.hidden = !!available.length;
+      tabs.forEach(tab => {
+        const category = tab.dataset.filter;
+        tab.disabled = category !== 'all' && !cards.some(card => card.dataset.category === category)
+          && !available.some(pair => pair.category === category);
+      });
+    }
+
     function applyFilter(selected) {
       const filter = selected.dataset.filter;
       tabs.forEach(tab => {
         tab.classList.toggle('is-active', tab === selected);
         tab.setAttribute('aria-pressed', tab === selected);
+      });
+      const matches = available.filter(pair => filter === 'all' || pair.category === filter);
+      showComparison(grid, matches, broken => {
+        available = available.filter(pair => pair !== broken);
+        updateTabs();
+        applyFilter(selected.disabled ? tabs[0] : selected);
       });
       let shown = 0;
       cards.forEach(card => {
@@ -1341,10 +1360,10 @@
     }
     tabs.forEach(tab => {
       tab.setAttribute('aria-controls', grid.id);
-      tab.disabled = tab.dataset.filter !== 'all' && !cards.some(card => card.dataset.category === tab.dataset.filter);
       tab.addEventListener('click', () => applyFilter(tab));
     });
-    if (cards.length) applyFilter(tabs[0]);
+    updateTabs();
+    if (cards.length || available.length) applyFilter(tabs[0]);
   }
 
   /* === RENDER WORKS FROM ASSETS === */
@@ -1357,8 +1376,6 @@
     const works = Array.isArray(A.works)
       ? A.works.filter(w => w && [w.poster, w.video, w.src].some(src => typeof src === 'string' && src.trim()))
       : [];
-    const tabsEls = [document.getElementById('showreel-tabs'), document.getElementById('works-tabs')].filter(Boolean);
-    tabsEls.forEach(t => { t.style.display = works.length ? 'flex' : 'none'; });
 
     // OG Buda featured case
     if (featuredCase && A.ogBuda && A.ogBuda.video) {
