@@ -263,6 +263,8 @@ body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showree
   #hero .hero__inner { padding-block: 0; }
   #hero .tag { font-size: 11px; margin-bottom: 16px; }
   #hero .bar { margin-top: clamp(160px, 26svh, 240px); }
+  /* Expose the main copy and action without waiting for the title reveal. */
+  #hero .sub, #hero .cta, #hero .chips { animation: none; }
   #hero .sub { font-size: 16px; margin-top: 16px; }
   #hero .cta { margin-top: 24px; align-items: start; }
   #hero .chips { bottom: 24px; left: 24px; right: 70px; font-size: 10px; letter-spacing: .06em; }
@@ -451,7 +453,8 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
   width: min(94vw, 151dvh);
   max-height: 85vh;
   max-height: 85dvh;
-  aspect-ratio: 16/9;
+  aspect-ratio: auto 16/9;
+  object-fit: contain;
   background: #000;
 }
 .reel-preview {
@@ -1202,6 +1205,23 @@ html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
 @media (max-width: 480px) {
   .mobile-menu { padding: 32px 24px; }
   .mobile-menu a { font-size: 20px; }
+}
+
+/* Skip offscreen layout on phones. Anchor jumps need exact heights up front. */
+@media (max-width: 768px) {
+  @supports (contain-intrinsic-block-size: auto 420px) {
+    main:not(:has(:target)) :is(.product-grid > .product-card, #why, #stack, #faq,
+        #arsenal-method, #arsenal-plans, #ofm-system, #arsenal-faq) {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto var(--estimated-height, 1100px);
+    }
+    #services-grid > .product-card { --estimated-height: 420px; }
+    #product-grid > .product-card { --estimated-height: 510px; }
+    #arsenal-method { --estimated-height: 1800px; }
+    #arsenal-plans { --estimated-height: 1500px; }
+    #ofm-system { --estimated-height: 4600px; }
+    #arsenal-faq { --estimated-height: 740px; }
+  }
 }
 
 /* === 28. REDUCED MOTION === */
