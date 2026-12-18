@@ -493,12 +493,63 @@
 
     <div class="section-line"></div>
 
-    <!-- ========== 09 · INQUIRY ========== -->
+    <!-- ========== 09 · КАЛЬКУЛЯТОР ========== -->
+    <section id="calculator" aria-labelledby="calc-title" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">09 · Бюджет</div>
+          <h2 id="calc-title">Калькулятор проекта</h2>
+        </div>
+        <div class="calc-panel">
+          <div class="calc-controls">
+            <div>
+              <label class="calc-label" for="calc-service">Услуга</label>
+              <div class="calc-select">
+                <select id="calc-service"></select>
+                <span aria-hidden="true"></span>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg>
+              </div>
+            </div>
+            <fieldset id="calc-options" hidden>
+              <legend class="calc-label">Вариант</legend>
+              <div class="calc-options"></div>
+            </fieldset>
+            <div id="calc-volume">
+              <div class="calc-label-row">
+                <label class="calc-label" for="calc-qty"></label>
+                <span id="calc-rate"></span>
+              </div>
+              <div class="calc-stepper">
+                <button type="button" aria-label="Уменьшить" data-step="-1">−</button>
+                <input type="number" inputmode="numeric" id="calc-qty" required aria-describedby="calc-rate calc-error">
+                <button type="button" aria-label="Увеличить" data-step="1">+</button>
+              </div>
+              <p id="calc-error" role="alert"></p>
+            </div>
+            <p id="calc-trial" hidden></p>
+          </div>
+
+          <div class="calc-summary">
+            <div class="calc-label" id="calc-total-label">Ориентир по стоимости</div>
+            <output id="calc-total" aria-labelledby="calc-total-label" aria-live="polite" aria-atomic="true"></output>
+            <p class="calc-note">Точный расчёт — после брифа. Минимальный заказ — $<span id="calc-minimum">70</span>. <span id="calc-exception" hidden>Пробный шот — исключение.</span></p>
+            <a id="calc-brief" class="btn btn--primary" href="https://t.me/Pravaka" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.7 3.4 2.6 10.8c-1.3.5-1.3 1.2-.2 1.6l4.9 1.5 11.3-7.2c.5-.3.9-.1.5.3l-9.2 8.3-.3 4.7c.5 0 .8-.2 1.1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.9l3.2-15c.3-1.4-.4-1.9-1.3-1.5Z"/></svg>
+              Отправить бриф в Telegram
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+
+    <!-- ========== 10 · INQUIRY ========== -->
     <section id="inquiry">
       <div class="container">
         <div class="inquiry-grid">
           <div class="inquiry-info reveal">
-            <div class="section-label">09 · ЗАЯВКА</div>
+            <div class="section-label">10 · ЗАЯВКА</div>
             <h2>Обсудить проект</h2>
             <p>Расскажи о задаче — мы ответим в течение 24 часов с концепцией и ценой.</p>
             <div class="inquiry-trust">
