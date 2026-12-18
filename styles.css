@@ -268,6 +268,158 @@ body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showree
   #hero .chips { bottom: 24px; left: 24px; right: 70px; font-size: 10px; letter-spacing: .06em; }
   #hero .hero-mute-toggle { right: 14px; }
 }
+/* Anatomy: still image and readable list are the default, including reduced motion. */
+#anatomy {
+  background: radial-gradient(ellipse at 23% 48%, #67141b26, transparent 58%), var(--void);
+  border-block: 1px solid var(--line);
+}
+.anatomy-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  gap: 36px clamp(40px, 6vw, 88px);
+  align-items: center;
+}
+#anatomy-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0;
+  grid-column: 1 / -1;
+  line-height: 1.5;
+}
+#anatomy-title::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, var(--red) 48px, var(--line) 48px);
+}
+.anatomy-art {
+  position: relative;
+  align-self: stretch;
+  min-height: 360px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: radial-gradient(ellipse, #8f13192b, transparent 75%);
+}
+.anatomy-art img, .anatomy-art canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.anatomy-art img[hidden], .anatomy-art canvas, .anatomy-layers svg { display: none; }
+.anatomy-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff12, inset 0 -32px 92px #08080a99;
+  background: linear-gradient(var(--red) 0 0) left 50% / 18px 1px no-repeat,
+              linear-gradient(var(--red) 0 0) right 50% / 18px 1px no-repeat;
+}
+.anatomy-layers li {
+  position: relative;
+  padding: 24px 0 24px 50px;
+  border-top: 1px solid var(--line);
+}
+.anatomy-layers li:last-child { border-bottom: 1px solid var(--line); }
+.anatomy-layers span {
+  position: absolute;
+  left: 0;
+  color: var(--red-text);
+  font: 500 14px/1.7 var(--font-mono);
+  letter-spacing: .14em;
+}
+.anatomy-layers h3 { font-size: clamp(16px, 1.72vw, 23px); line-height: 1.18; text-wrap: balance; }
+.anatomy-layers p { margin-top: 8px; font-size: clamp(14px, 1.3vw, 16px); line-height: 1.45; }
+@media (max-width: 1024px) {
+  .anatomy-layers li { padding: 20px 0 20px 36px; }
+}
+@media (max-width: 767px) {
+  .anatomy-stage { grid-template-columns: 1fr; gap: 24px; }
+  #anatomy-title { font-size: 11px; gap: 12px; }
+  .anatomy-art { aspect-ratio: 16 / 9; min-height: 0; }
+  .anatomy-layers span { font-size: 12px; }
+  .anatomy-layers li { padding: 16px 0 16px 32px; }
+  .anatomy-layers h3 { font-size: clamp(14px, 4.2vw, 19px); }
+  .anatomy-layers p { margin-top: 5px; }
+}
+
+/* The pinned stage reserves room for the fixed header and Telegram link. */
+/* ScrollTrigger temporarily resets scroll during measurement. That reset must be instant. */
+html:has(#anatomy.is-sequence) { scroll-behavior: auto; }
+#anatomy.is-sequence {
+  padding: 0;
+  height: 100svh;
+  background: radial-gradient(ellipse at center, #44111866, transparent 66%), var(--void);
+}
+.is-sequence .anatomy-stage { display: block; height: 100%; }
+.is-sequence #anatomy-title { position: relative; top: max(13%, 96px); z-index: 1; }
+.is-sequence .anatomy-art {
+  position: absolute;
+  inset: 20% 4% 11%;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: none;
+}
+.is-sequence .anatomy-art::after { display: none; }
+.is-sequence .anatomy-art img { object-fit: contain; }
+.is-sequence .anatomy-art canvas { display: block; }
+.is-sequence .anatomy-layers li {
+  padding: 0;
+  border: 0;
+  position: absolute;
+  top: 36%;
+  left: 4%;
+  width: 31%;
+  opacity: 0;
+  text-shadow: 0 2px 12px var(--void), 0 0 24px #000;
+}
+.is-sequence .anatomy-layers li:nth-child(even) { left: auto; right: 4%; text-align: right; }
+.is-sequence .anatomy-layers li:nth-child(n+3) { top: 59%; }
+.is-sequence .anatomy-layers span { position: static; display: block; margin-bottom: 10px; }
+.is-sequence .anatomy-layers svg {
+  display: block;
+  position: absolute;
+  width: 112%;
+  height: clamp(32px, 6vh, 72px);
+  left: 14%;
+  top: 11px;
+  overflow: visible;
+  fill: var(--red);
+}
+.is-sequence .anatomy-layers li:nth-child(even) svg { left: auto; right: 14%; transform: scaleX(-1); }
+.anatomy-layers path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+@media (max-width: 767px) {
+  .is-sequence #anatomy-title { top: max(12%, 80px); }
+  .is-sequence .anatomy-art { inset: max(18%, 104px) 12px 39%; }
+  .is-sequence .anatomy-layers li:nth-child(n) {
+    width: auto;
+    inset: auto 20px max(96px, 14svh);
+    text-align: center;
+  }
+  .is-sequence .anatomy-layers p { margin-inline: auto; }
+  .is-sequence .anatomy-layers span { margin-bottom: 4px; }
+  .is-sequence .anatomy-layers li:nth-child(n) svg {
+    top: -14px;
+    left: 50%;
+    width: clamp(40px, 38svh - 106px, 240px);
+    height: 28px;
+    transform-origin: 0 0;
+    transform: rotate(-90deg);
+  }
+  .is-sequence .anatomy-layers li:nth-child(even) svg { transform: scaleX(-1) rotate(-90deg); }
+}
+
 #studio-stats { padding: 48px 0; border-top: 1px solid var(--line); background: var(--void); }
 .studio-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 32px; }
 .studio-stats > div { display: flex; flex-direction: column-reverse; gap: 12px; align-items: center; text-align: center; }
