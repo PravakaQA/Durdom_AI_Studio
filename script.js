@@ -766,7 +766,7 @@
     document.querySelectorAll('.modal, .photo-lightbox').forEach(panel => {
       panel.addEventListener('keydown', e => {
         if (e.key !== 'Tab') return;
-        const controls = [...panel.querySelectorAll('button:enabled, a[href], select, video[controls]')]
+        const controls = [...panel.querySelectorAll('button:enabled, a[href], select, input[type=range], video[controls]')]
           .filter(el => el.getClientRects().length);
         const first = controls[0], last = controls[controls.length - 1];
         if (e.target === (e.shiftKey ? first : last)) {
@@ -988,6 +988,94 @@
     });
   }
 
+  /* === BEFORE / AFTER: portfolio and 360° service === */
+  const comparisons = Array.isArray(A.beforeAfter) ? A.beforeAfter.filter(pair =>
+    [pair?.before, pair?.after].every(src => typeof src === 'string' && src.trim())
+  ) : [];
+
+  function showComparison(host, pairs, onBroken) {
+    host.querySelector(':scope > .comparison')?.remove();
+    if (!pairs.length) return;
+
+    const figure = document.createElement('figure');
+    figure.className = 'comparison';
+    figure.innerHTML = `
+      <div class="comparison__stage">
+        <div class="comparison__before"><span>До · Blender</span></div>
+        <div class="comparison__after"><span>После · AI</span></div>
+        <input type="range" min="0" max="100" value="50" step="1">
+        <div class="comparison__divider" aria-hidden="true">
+          <svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 16l-6 6 6 6m8-12 6 6-6 6"/>
+          </svg>
+        </div>
+      </div>
+      <figcaption>
+        <div aria-live="polite" aria-atomic="true"><span></span><strong></strong></div>
+        <div class="comparison__nav">
+          <button type="button" aria-label="Предыдущее сравнение">←</button>
+          <button type="button" aria-label="Следующее сравнение">→</button>
+        </div>
+      </figcaption>`;
+    const stage = figure.querySelector('.comparison__stage');
+    const range = stage.querySelector('input');
+    const nav = figure.querySelector('.comparison__nav');
+    let index = 0;
+
+    function split() {
+      stage.style.setProperty('--split', range.value + '%');
+      range.setAttribute('aria-valuetext', `Blender — ${range.value}%, AI — ${100 - range.value}%`);
+    }
+
+    function display() {
+      const pair = pairs[index];
+      const title = String(pair.title || '').trim() || 'До и после';
+      const meta = [pair.category, pairs.length > 1 ? `${index + 1} / ${pairs.length}` : ''].filter(Boolean);
+      figure.querySelector('figcaption span').textContent = meta.join(' · ');
+      figure.querySelector('strong').textContent = title;
+      nav.hidden = pairs.length < 2;
+      range.setAttribute('aria-label', `${title}. Сравнить сцену Blender и готовый AI-кадр`);
+      range.value = 50;
+      split();
+
+      // Separate image elements prevent a late error from changing a newer pair.
+      stage.classList.remove('is-ready');
+      let loaded = 0;
+      for (const side of ['before', 'after']) {
+        const layer = stage.querySelector('.comparison__' + side);
+        const image = new Image();
+        image.alt = title + (side === 'before' ? ' — сцена Blender' : ' — готовый AI-кадр');
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.draggable = false;
+        image.onload = () => {
+          if (image.isConnected && ++loaded === 2) stage.classList.add('is-ready');
+        };
+        image.onerror = () => {
+          if (!image.isConnected) return;
+          if (onBroken) return onBroken(pair);
+          pairs = pairs.filter(item => item !== pair);
+          if (!pairs.length) return figure.remove();
+          index %= pairs.length;
+          display();
+        };
+        layer.querySelector('img')?.remove();
+        layer.prepend(image);
+        image.src = pair[side].trim();
+      }
+    }
+
+    range.addEventListener('input', split);
+    nav.querySelectorAll('button').forEach((button, i) => {
+      button.addEventListener('click', () => {
+        index = (index + (i ? 1 : -1) + pairs.length) % pairs.length;
+        display();
+      });
+    });
+    host.prepend(figure);
+    display();
+  }
+
   /* === SERVICE MODAL (index.html) === */
   function initServiceModal() {
     const modal = document.getElementById('service-modal');
@@ -1000,6 +1088,7 @@
       const cover = document.getElementById('svc-modal-cover');
       cover.querySelector('img, svg')?.remove();
       cover.insertAdjacentHTML('beforeend', serviceCover(id));
+      showComparison(cover.parentElement, id === 'orbit' ? comparisons : []);
       document.getElementById('svc-modal-title').textContent = s.title;
       document.getElementById('svc-modal-description').textContent = s.description;
       const features = document.getElementById('svc-modal-features');
