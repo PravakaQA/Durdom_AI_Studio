@@ -9,6 +9,17 @@ window.DURDOM_ASSETS = {
   showreelLoop: "",    // Cloudinary MP4/WebM, немой луп 10–15 с для портфолио
   showreelPoster: "",  // Постер лупа 16:9. Если пусто, используется heroPoster.
 
+  // Шлем из heroVideo, 1-я секунда. Можно заменить на отдельный постер или оставить "".
+  anatomyPoster: "https://res.cloudinary.com/dxrureyha/video/upload/so_1,c_fill,g_center,w_960,h_540,q_auto/v1784269945/IMG_8949_oefkrw.jpg",
+  // Для каждой версии вставить префикс URL до номера кадра, число кадров и расширение.
+  // Пример: base заканчивается на frame_, count: 120, ext: ".webp" → frame_0001.webp … frame_0120.webp.
+  // Другая нумерация: добавить start (первый номер) и pad (сколько цифр, 0 — без нулей).
+  // Без кадров показываем постер и список. Без обоих материалов секция скрывается.
+  anatomy: {
+    desktop: { base: "", count: 0, ext: ".webp" },
+    mobile:  { base: "", count: 0, ext: ".webp" }
+  },
+
   // Только подтверждённые показатели студии. Формат записи:
   // { value: число, suffix: "единица измерения", label: "подпись" }
   studioStats: [], // Пустой список полностью скрывает блок под первым экраном.

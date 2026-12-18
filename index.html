@@ -95,6 +95,55 @@
       </button>
     </section>
 
+    <!-- Промежуточные кадры и статичный постер задаются в assets.js. -->
+    <section id="anatomy" aria-labelledby="anatomy-title" hidden>
+      <div class="container anatomy-stage">
+        <h2 class="section-label" id="anatomy-title">Анатомия продакшна</h2>
+        <div class="anatomy-art">
+          <img alt="Рыцарский шлем DURDOM" decoding="async" loading="lazy" hidden>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <ol class="anatomy-layers" role="list">
+          <li>
+            <span>01</span>
+            <h3>AI-генерация</h3>
+            <p>Создаём образы и детали кадра.</p>
+            <svg aria-hidden="true" viewBox="0 0 160 44" preserveAspectRatio="none">
+              <path pathLength="1" d="M0 1H112L154 38"/>
+              <circle cx="154" cy="38" r="4"/>
+            </svg>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>3D и Blender</h3>
+            <p>Строим сцену и задаём путь камеры.</p>
+            <svg aria-hidden="true" viewBox="0 0 160 44" preserveAspectRatio="none">
+              <path pathLength="1" d="M0 1H112L154 38"/>
+              <circle cx="154" cy="38" r="4"/>
+            </svg>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Реальная съёмка</h3>
+            <p>Снимаем живые планы на площадке.</p>
+            <svg aria-hidden="true" viewBox="0 0 160 44" preserveAspectRatio="none">
+              <path pathLength="1" d="M0 1H112L154 38"/>
+              <circle cx="154" cy="38" r="4"/>
+            </svg>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>Монтаж, звук, цвет</h3>
+            <p>Собираем финальную версию ролика.</p>
+            <svg aria-hidden="true" viewBox="0 0 160 44" preserveAspectRatio="none">
+              <path pathLength="1" d="M0 1H112L154 38"/>
+              <circle cx="154" cy="38" r="4"/>
+            </svg>
+          </li>
+        </ol>
+      </div>
+    </section>
+
     <section id="studio-stats" aria-label="Студия в цифрах" hidden>
       <dl class="container studio-stats"></dl>
     </section>
@@ -560,5 +609,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="assets.js" defer></script>
   <script src="script.js" defer></script>
+  <script src="anatomy.js" defer></script>
 </body>
 </html>
