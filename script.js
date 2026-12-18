@@ -268,17 +268,23 @@
     const ctx = c.getContext('2d');
     let W, H, mx = -999, my = -999;
     const LINES = 18, SEG = 80, PUSH_RADIUS = 200, PUSH_STRENGTH = 55;
-    const resize = () => { W = c.width = window.innerWidth; H = c.height = window.innerHeight; };
+    const isTouch = 'ontouchstart' in window;
+    const still = isTouch || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const time = { v: 0 };
+    const resize = () => {
+      W = c.width = window.innerWidth;
+      H = c.height = window.innerHeight;
+      if (still) loop();
+    };
     resize();
     window.addEventListener('resize', resize);
-    const isTouch = 'ontouchstart' in window;
     if (!isTouch) {
       window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
     }
     window.addEventListener('scroll', () => { mx = -999; my = -999; }, { passive: true });
-    const time = { v: 0 };
-    (function loop() {
-      requestAnimationFrame(loop);
+    if (!still) loop();
+    function loop() {
+      if (!still) requestAnimationFrame(loop);
       time.v += 0.003;
       ctx.clearRect(0, 0, W, H);
       for (let i = 0; i < LINES; i++) {
@@ -298,7 +304,7 @@
         ctx.lineWidth = 1;
         ctx.stroke();
       }
-    })();
+    }
   }
 
   /* === HERO PARTICLES (ember field) === */
@@ -307,7 +313,7 @@
     if (!cv) return;
     const ctx = cv.getContext('2d');
     let w, h, parts = [], mx = 0.5, my = 0.5;
-    const reduce = window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const reduce = window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').matches;
     function resize() {
       w = cv.width = cv.parentElement.clientWidth * devicePixelRatio;
       h = cv.height = cv.parentElement.clientHeight * devicePixelRatio;
@@ -376,8 +382,13 @@
     const vid = document.getElementById('hero-bg-video');
     if (!wrap || !vid) return;
     if (A.heroVideo) {
-      vid.src = A.heroVideo;
       if (A.heroPoster) vid.poster = A.heroPoster;
+      const mobile = window.matchMedia('(max-width: 768px)').matches;
+      vid.src = (mobile && A.heroVideoMobile?.trim()) || A.heroVideo;
+      if (A.heroPoster && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        vid.preload = 'none';
+        return;
+      }
       vid.play().catch(() => {});
     } else if (A.heroPoster) {
       wrap.style.background = `url(${A.heroPoster}) center/cover no-repeat`;
@@ -394,6 +405,7 @@
     if (!btn || !vid) return;
     btn.addEventListener('click', () => {
       vid.muted = !vid.muted;
+      if (vid.paused && !vid.muted) vid.play().catch(() => {});
       btn.textContent = vid.muted ? '🔇' : '🔊';
       btn.setAttribute('aria-label', vid.muted ? 'Включить звук' : 'Выключить звук');
     });
@@ -608,8 +620,9 @@
       1.18 * sin(3*t)
     ];
     const rows = [];
-    for (let i = 0; i < 280; i++) {
-      const t = tau * i / 280;
+    const segments = canvas.clientWidth < 400 ? 140 : 280;
+    for (let i = 0; i < segments; i++) {
+      const t = tau * i / segments;
       const [x,y,z] = point(t);
       const [nx,ny,nz] = point(t + .001);
       const azimuth = Math.atan2(ny-y, nx-x);
@@ -642,8 +655,8 @@
     faces.sort((a,b) => a.z - b.z);
     for (const {a,b,c,d,z,i,j} of faces) {
       const light = Math.max(.08, (z + 2) / 4);
-      const highlight = Math.pow((1+cos(j * tau / 12 + i * tau / 140))/2, 5);
-      const red = i < 91 || (i > 179 && i < 195);
+      const highlight = Math.pow((1+cos(j * tau / 12 + i * tau * 2 / segments))/2, 5);
+      const red = i / segments < .325 || (i / segments > .64 && i / segments < .696);
       const shine = light * (0.36 + .64 * highlight);
       ctx.beginPath();
       ctx.moveTo(a[0],a[1]);
@@ -956,13 +969,15 @@
   function renderServices() {
     const grid = document.getElementById('services-grid');
     if (!grid) return;
+    // Native lazy loading can request several large covers far below the first screen.
+    const delayed = new Set((A.services || []).filter(item => item.preview?.trim()).map(item => item.id));
     grid.innerHTML = serviceOrder.map(id => {
       const s = services[id];
       if (!s) return '';
       const tags = (s.tags || []).slice(0, 3).map(t => `<span class="product-card__tag">${t}</span>`).join('');
       return `<article class="product-card${s.telegramOnly ? ' service-contact' : ''}" role="button" tabindex="0" aria-haspopup="dialog" data-service-open="${s.id}">
         <div class="product-card__cover service-cover-bg">
-          ${serviceCover(id)}
+          ${delayed.has(id) ? '' : serviceCover(id)}
           ${s.cardTitle ? `<div class="service-cover-title">${s.cardTitle}</div>` : ''}
         </div>
         <div class="product-card__body">
@@ -974,6 +989,17 @@
         </div>
       </article>`;
     }).join('');
+    const covers = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        covers.unobserve(target);
+        const id = target.closest('[data-service-open]').dataset.serviceOpen;
+        target.insertAdjacentHTML('afterbegin', serviceCover(id));
+      }
+    }, { rootMargin: '420px 0px' });
+    grid.querySelectorAll('[data-service-open]').forEach(card => {
+      if (delayed.has(card.dataset.serviceOpen)) covers.observe(card.querySelector('.service-cover-bg'));
+    });
   }
 
   /* === SERVICE MODAL (index.html) === */
@@ -1572,6 +1598,7 @@
   function initGSAP() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(max-width: 768px)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
     gsap.utils.toArray('.section-head h2').forEach(el => {
       if (el.id === 'tools-heading') return;
@@ -1589,7 +1616,6 @@
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
-      if (window.matchMedia('(max-width: 768px)').matches) return;
       const delay = Math.min(i, 2) * 0.06;
       gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
