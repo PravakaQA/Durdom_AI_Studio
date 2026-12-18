@@ -1767,48 +1767,111 @@
 
 
 
-  /* ================================================================
-     TASK 8 — CURSOR TRAIL (red dot + ember trail, desktop only)
-     ================================================================ */
+  /* Desktop interaction effects share the same live motion and input checks. */
+  const desktopMotion = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const canAnimatePointer = () => desktopMotion.matches && !navigator.maxTouchPoints;
+
   function initCursorTrail() {
-    if ('ontouchstart' in window) return;
-    if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (!canAnimatePointer()) return;
     const dot = document.createElement('div');
     dot.className = 'cursor-dot';
-    document.body.appendChild(dot);
-    const trail = [];
-    const TRAIL_LENGTH = 12;
-    for (let i = 0; i < TRAIL_LENGTH; i++) {
-      const t = document.createElement('div');
-      t.className = 'cursor-trail-particle';
-      t.style.opacity = (1 - i / TRAIL_LENGTH) * 0.6;
-      t.style.width = t.style.height = Math.max(2, 6 - i * 0.4) + 'px';
-      document.body.appendChild(t);
-      trail.push({ el: t, x: 0, y: 0 });
+    dot.hidden = true;
+    const trail = Array.from({ length: 10 }, () => {
+      const ember = document.createElement('div');
+      ember.className = 'cursor-trail-particle';
+      return ember;
+    });
+    document.body.append(dot, ...trail);
+    let card, pointer, frame, lastX, lastY, next = 0;
+
+    function releaseCard() {
+      card?.style.removeProperty('--magnet');
+      card = null;
     }
-    let curX = 0, curY = 0;
-    document.addEventListener('mousemove', e => { curX = e.clientX; curY = e.clientY; });
-    function tick() {
-      dot.style.transform = `translate(${curX - 5}px, ${curY - 5}px)`;
-      let prevX = curX, prevY = curY;
-      for (let i = 0; i < trail.length; i++) {
-        const t = trail[i];
-        t.x += (prevX - t.x) * 0.35;
-        t.y += (prevY - t.y) * 0.35;
-        t.el.style.transform = `translate(${t.x - 3}px, ${t.y - 3}px)`;
-        prevX = t.x;
-        prevY = t.y;
+
+    function draw() {
+      frame = 0;
+      const { clientX: x, clientY: y, target } = pointer;
+      const hovered = target.closest('.product-card, .showreel-card, .drive-card, .studio-card, .audience-card');
+      if (hovered !== card) {
+        releaseCard();
+        card = hovered;
       }
-      requestAnimationFrame(tick);
+      if (card) {
+        const box = card.getBoundingClientRect();
+        const dx = 2 * (x - box.left) / box.width - 1;
+        const dy = 2 * (y - box.top) / box.height - 1;
+        const radius = Math.min(1, Math.hypot(dx, dy));
+        card.style.setProperty('--magnet',
+          `perspective(1000px) translate(${dx * 5}px, ${dy * 4}px) rotate3d(${-dy}, ${dx}, 0, ${radius * 4}deg)`);
+      }
+
+      // Reuse the sparks. The browser fades them out without a permanent animation loop.
+      if (!dot.hidden && Math.hypot(x - lastX, y - lastY) >= 3) {
+        const ember = trail[next++ % trail.length];
+        const drift = (Math.random() - .5) * 14;
+        ember.getAnimations().forEach(a => a.cancel());
+        ember.animate([
+          { transform: `translate(${lastX}px, ${lastY}px)`, opacity: .85 },
+          { transform: `translate(${lastX + drift}px, ${lastY - 12}px) scale(.25)`, opacity: 0 }
+        ], { duration: 300, easing: 'ease-out' });
+      }
+      dot.hidden = false;
+      dot.style.transform = `translate(${x}px, ${y}px)`;
+      lastX = x;
+      lastY = y;
     }
-    tick();
+
+    function hide() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      dot.hidden = true;
+      releaseCard();
+    }
+    function move(event) {
+      if (event.pointerType !== 'mouse' || event.target.closest('input, textarea, select, .modal, .photo-lightbox, #showreel-overlay')) {
+        hide();
+        return;
+      }
+      pointer = event;
+      if (!frame) frame = requestAnimationFrame(draw);
+    }
+
+    const events = new AbortController();
+    const options = { signal: events.signal };
+    document.addEventListener('pointermove', move, options);
+    document.documentElement.addEventListener('pointerleave', hide, options);
+    document.addEventListener('pointerdown', hide, options);
+    document.addEventListener('keydown', hide, options);
+    window.addEventListener('blur', hide, options);
+    window.addEventListener('scroll', releaseCard, options);
+    desktopMotion.addEventListener('change', () => {
+      events.abort();
+      hide();
+      dot.remove();
+      trail.forEach(ember => ember.remove());
+    }, { once: true });
+  }
+
+  function initMarquee() {
+    const strip = document.querySelector('.marquee');
+    if (!strip) return;
+    const inner = strip.querySelector('.marquee__inner');
+    // Changing animation-duration mid-loop would jump to another part of the text.
+    function changeSpeed(event) {
+      if (event.pointerType !== 'mouse') return;
+      const loop = inner.getAnimations().find(a => a.animationName === 'marquee-scroll');
+      loop?.updatePlaybackRate(event.type === 'pointerenter' ? .35 : 1);
+    }
+    strip.addEventListener('pointerenter', changeSpeed);
+    strip.addEventListener('pointerleave', changeSpeed);
   }
 
   /* === GSAP ANIMATIONS === */
   // Keep one animation clock and leave touch scrolling and nested dialogs native.
   function initSmoothScroll() {
     if (!window.gsap || !window.ScrollTrigger) return;
-    const desktop = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const desktop = desktopMotion;
     const overlays = document.querySelectorAll('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay');
     let lenis, loading = false;
     const tick = seconds => lenis.raf(seconds * 1000);
@@ -1937,7 +2000,8 @@
     initFAQ();
     initPortfolioMedia();
 
-    // Task 8: cursor trail
+    initMarquee();
+    desktopMotion.addEventListener('change', initCursorTrail);
     initCursorTrail();
 
     // Intersection observer reveal AFTER rendering cards
