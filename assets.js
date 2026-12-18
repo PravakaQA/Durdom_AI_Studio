@@ -49,6 +49,7 @@ window.DURDOM_ASSETS = {
 
   // Подтверждённые показатели Арсенала: { value: число, suffix: "единица", label: "подпись" }.
   arsenalStats: [],
+  workflowPoster: "workflow-mobile.webp", // Mobile snapshot of the workflow canvas. Leave empty to draw it live.
 
   // Арсенал. Ключи совпадают с id карточек в script.js.
   // available: false — «Скоро» и ссылка на Telegram вместо покупки.
@@ -63,7 +64,7 @@ window.DURDOM_ASSETS = {
     mini_blender_ai:     { available: false, cover: "", loop: "" },
     bundle_pro:          { available: true,  cover: "", loop: "" },
     mentorship:          { available: true,  cover: "", loop: "" },
-    higgsfield:   { available: true, cover: "cover-higgsfield.png",   loop: "" },
+    higgsfield:   { available: true, cover: "cover-higgsfield.webp",   loop: "" },
     animator1:    { available: true, cover: "", loop: "" }, // Обложка V1. На cover-animator.png указана V2.1.
     animator21:   { available: true, cover: "cover-animator.png",     loop: "", demo: ["", "", ""] },
     xmode:        { available: true, cover: "cover-xmode.png",        loop: "", demo: ["", "", ""] },
@@ -108,7 +109,7 @@ window.DURDOM_ASSETS = {
 
   // Превью-изображения для карточек Google Drive в блоке портфолио (Task 4)
   portfolioLinks: {
-    photo: { preview: "cover-drive-photo.png" }, // Ссылка: ФОТО — смотреть архив
-    video: { preview: "cover-drive-video.png" }  // Ссылка: ВИДЕО — смотреть архив
+    photo: { preview: "cover-drive-photo.webp" }, // Ссылка: ФОТО — смотреть архив
+    video: { preview: "cover-drive-video.webp" }  // Ссылка: ВИДЕО — смотреть архив
   }
 };

@@ -596,6 +596,22 @@
   function drawWorkflowArt() {
     const canvas = document.getElementById('workflow-art');
     if (!canvas) return;
+    if (A.workflowPoster && matchMedia('(max-width: 768px)').matches) {
+      const image = new Image();
+      image.alt = '';
+      image.decoding = 'async';
+      image.onerror = () => {
+        image.replaceWith(canvas);
+        drawWireframe(canvas);
+      };
+      canvas.replaceWith(image);
+      image.src = A.workflowPoster;
+      return;
+    }
+    drawWireframe(canvas);
+  }
+
+  function drawWireframe(canvas) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const { sin, cos, PI } = Math;

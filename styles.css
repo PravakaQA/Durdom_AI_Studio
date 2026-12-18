@@ -2089,7 +2089,7 @@ html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
   border: 1px dashed #ffffff25;
 }
 .arsenal-art::after { inset: 14%; border-style: solid; border-color: #ffffff14; }
-.arsenal-art canvas { position: absolute; z-index: 1; width: 107%; left: -3.5%; top: 1%; }
+.arsenal-art :is(canvas, img) { max-width: none; position: absolute; z-index: 1; width: 107%; left: -3.5%; top: 1%; }
 #arsenal { padding-top: 48px; }
 #arsenal .payment-partner--full { margin: 24px 0 0; }
 .arsenal-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
