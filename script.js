@@ -362,20 +362,6 @@
     else { for (const p of parts) { ctx.fillStyle = 'rgba(225,29,42,' + p.a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2); ctx.fill(); } }
   }
 
-  /* === HERO WORDMARK REVEAL === */
-  function initWordmark() {
-    const wm = document.getElementById('wm-title');
-    if (!wm) return;
-    const word = 'DURDOM';
-    [...word].forEach((ch, i) => {
-      const s = document.createElement('span');
-      s.className = 'reveal-letter';
-      s.textContent = ch;
-      s.style.animationDelay = (0.15 + i * 0.05) + 's';
-      wm.appendChild(s);
-    });
-  }
-
   /* === HERO VIDEO BACKGROUND === */
   function initHeroVideo() {
     const wrap = document.getElementById('hero-video-wrap');
@@ -406,7 +392,7 @@
     btn.addEventListener('click', () => {
       vid.muted = !vid.muted;
       if (vid.paused && !vid.muted) vid.play().catch(() => {});
-      btn.textContent = vid.muted ? '🔇' : '🔊';
+      btn.setAttribute('aria-pressed', String(!vid.muted));
       btn.setAttribute('aria-label', vid.muted ? 'Включить звук' : 'Выключить звук');
     });
   }
@@ -1686,7 +1672,6 @@
 
     // index.html specific
     initHeroCanvas();
-    initWordmark();
     initHeroVideo();
     initHeroMute();
     initShowreelOverlay();
