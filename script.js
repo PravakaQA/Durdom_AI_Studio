@@ -512,7 +512,7 @@
     const bar = document.getElementById('scroll-progress');
     if (!bar) return;
     const hero = document.getElementById('hero');
-    const inquiry = document.getElementById('inquiry');
+    const contactStart = document.querySelector('#calculator:not([hidden]), #inquiry');
     const link = document.getElementById('project-link');
     const nav = document.getElementById('site-nav');
     let pending = false;
@@ -521,7 +521,7 @@
       const range = document.documentElement.scrollHeight - window.innerHeight;
       const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       const afterHero = hero.getBoundingClientRect().bottom <= nav.offsetHeight;
-      const beforeForm = inquiry.getBoundingClientRect().top > window.innerHeight;
+      const beforeForm = contactStart.getBoundingClientRect().top > window.innerHeight;
       bar.style.transform = 'scaleX(' + progress + ')';
       link.hidden = !(afterHero && beforeForm);
     }
@@ -1290,6 +1290,121 @@
     });
   }
 
+  /* === PROJECT ESTIMATE — local preview and an unsent Telegram draft === */
+  function initCalculator() {
+    const panel = document.getElementById('calculator');
+    if (!panel) return;
+
+    const service = panel.querySelector('#calc-service');
+    const options = panel.querySelector('#calc-options');
+    const volume = panel.querySelector('#calc-volume');
+    const quantity = panel.querySelector('#calc-qty');
+    const rate = panel.querySelector('#calc-rate');
+    const error = panel.querySelector('#calc-error');
+    const total = panel.querySelector('#calc-total');
+    const trial = panel.querySelector('#calc-trial');
+    const brief = panel.querySelector('#calc-brief');
+    const contact = brief.href;
+    const minimum = Number(panel.querySelector('#calc-minimum').textContent);
+    const [minus, plus] = volume.querySelectorAll('button');
+    const labels = {
+      avatars: 'Количество персонажей', banners: 'Количество макетов',
+      show: 'Количество проектов', orbit: 'Количество роликов',
+      facades: 'Количество пакетов', trailers: 'Количество трейлеров',
+      subscription: 'Количество месяцев'
+    };
+
+    for (const id of serviceOrder) {
+      const item = services[id];
+      service.add(new Option(item.cardTitle || item.title, id));
+    }
+    service.value = 'video';
+
+    function update() {
+      const item = services[service.value];
+      const index = Number(options.querySelector(':checked')?.value || 0);
+      const variant = options.hidden ? null : item.pricing[index];
+      const single = item.id === 'trial';
+      const label = volume.querySelector('label').textContent;
+      // Read the displayed card rate, or the selected upgrade in the same price list.
+      const price = index ? variant.price : item.cardPrice;
+      const amount = Number(price.match(/\$(\d+)/)?.[1]);
+      const step = Number(quantity.step);
+      const value = single ? 1 : quantity.valueAsNumber;
+      const cost = amount * (value / step);
+      const valid = (single || quantity.validity.valid) && Number.isSafeInteger(cost) && cost > 0;
+
+      rate.textContent = price;
+      minus.disabled = !Number.isFinite(value) || value <= step;
+      quantity.setAttribute('aria-invalid', String(!valid));
+      error.textContent = valid ? '' : step > 1
+        ? `Укажи длительность с шагом ${step} сек.`
+        : 'Укажи целое количество от 1.';
+      if (!valid) {
+        total.textContent = '—';
+        brief.removeAttribute('href');
+        brief.setAttribute('aria-disabled', 'true');
+        return;
+      }
+
+      total.textContent = single ? item.cardPrice : `от $${Math.max(minimum, cost)}`;
+      const lines = [
+        'Привет! Хочу обсудить проект в DURDOM.',
+        item.title,
+        variant?.title,
+        !single && (step > 1 ? `Длительность — ${value} сек.` : `${label} — ${value}`),
+        `Ориентир — ${total.textContent}.`,
+        'Задача и сроки — '
+      ];
+      const url = new URL(contact);
+      url.searchParams.set('text', lines.filter(Boolean).join('\n'));
+      brief.href = url.href;
+      brief.removeAttribute('aria-disabled');
+    }
+
+    function selectService() {
+      const item = services[service.value];
+      const seconds = Number(item.cardPrice.match(/\/\s*(\d+)\s*сек/)?.[1]);
+      const step = seconds || 1;
+      const single = item.id === 'trial';
+      const choices = options.querySelector('.calc-options');
+      choices.replaceChildren();
+      options.hidden = !(item.pricing?.length > 1);
+      if (!options.hidden) {
+        item.pricing.forEach((variant, i) => {
+          const option = document.createElement('label');
+          const radio = document.createElement('input');
+          radio.type = 'radio';
+          radio.name = 'calc-variant';
+          radio.value = i;
+          radio.checked = i === 0;
+          option.append(radio, variant.title);
+          choices.append(option);
+        });
+      }
+      volume.hidden = single;
+      trial.hidden = !single;
+      trial.textContent = single ? item.description : '';
+      panel.querySelector('#calc-exception').hidden = !single;
+      volume.querySelector('label').textContent = seconds ? 'Длительность, сек' : labels[item.id] || 'Количество';
+      quantity.min = quantity.step = step;
+      quantity.value = seconds ? step * 2 : 1;
+      update();
+    }
+
+    service.addEventListener('change', selectService);
+    options.addEventListener('change', update);
+    quantity.addEventListener('input', update);
+    for (const button of [minus, plus]) {
+      button.addEventListener('click', () => {
+        quantity.stepUp(Number(button.dataset.step));
+        update();
+      });
+    }
+    selectService();
+    panel.hidden = false;
+  }
+
   /* === LEAD FORM === */
   function initLeadForm() {
     const form = document.getElementById('inquiry-form');
@@ -1798,6 +1913,7 @@
     initHeroMute();
     initShowreelOverlay();
     initStudioStats();
+    initCalculator();
     renderServices();
     initServiceModal();
 
