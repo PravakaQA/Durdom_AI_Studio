@@ -262,48 +262,66 @@
      GLOBAL CANVAS (wavy lines — all pages)
      Task 8: enhanced cursor interaction
      ================================================================ */
+  // The phone backgrounds are still images. SVG keeps their geometry without
+  // allocating two GPU-backed canvases or redrawing on browser toolbar resizes.
+  function drawStill(canvas, width, height, markup) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${markup}</svg>`;
+    canvas.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+    canvas.style.backgroundSize = '100% 100%';
+  }
+
   function initGlobalCanvas() {
     const c = document.getElementById('global-canvas');
     if (!c) return;
-    const ctx = c.getContext('2d');
     let W, H, mx = -999, my = -999;
     const LINES = 18, SEG = 80, PUSH_RADIUS = 200, PUSH_STRENGTH = 55;
-    const isTouch = 'ontouchstart' in window;
-    const still = isTouch || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const still = matchMedia('(pointer: coarse), (max-width: 768px), (prefers-reduced-motion: reduce)').matches;
+    const ctx = still ? null : c.getContext('2d');
     const time = { v: 0 };
     const resize = () => {
       W = c.width = window.innerWidth;
       H = c.height = window.innerHeight;
-      if (still) loop();
     };
+    if (still) {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      loop();
+      return;
+    }
     resize();
     window.addEventListener('resize', resize);
-    if (!isTouch) {
-      window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-    }
+    window.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
     window.addEventListener('scroll', () => { mx = -999; my = -999; }, { passive: true });
-    if (!still) loop();
+    loop();
     function loop() {
       if (!still) requestAnimationFrame(loop);
       time.v += 0.003;
-      ctx.clearRect(0, 0, W, H);
+      ctx?.clearRect(0, 0, W, H);
+      let paths = '';
       for (let i = 0; i < LINES; i++) {
         const baseY = (H / (LINES + 1)) * (i + 1);
-        ctx.beginPath();
-        for (let x = 0; x <= W; x += SEG) {
+        let path = '';
+        ctx?.beginPath();
+        for (let x = 0; x <= W + SEG; x += SEG) {
           let y = baseY + Math.sin(x * 0.003 + time.v + i * 0.7) * 18;
           const dx = x - mx, dy = y - my, dist = Math.sqrt(dx * dx + dy * dy);
           if (dist < PUSH_RADIUS) {
             const force = PUSH_STRENGTH * (1 - dist / PUSH_RADIUS);
             y += (dy / (dist || 1)) * force;
           }
-          x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          if (still) path += (x ? 'L' : 'M') + x + ' ' + y.toFixed(1);
+          else if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
         const alpha = 0.04 + (i % 3 === 0 ? 0.03 : 0);
-        ctx.strokeStyle = i % 4 === 0 ? `rgba(225,29,42,${alpha + 0.02})` : `rgba(242,242,244,${alpha})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
+        const color = i % 4 === 0 ? `rgba(225,29,42,${alpha + 0.02})` : `rgba(242,242,244,${alpha})`;
+        if (still) paths += `<path fill="none" stroke="${color}" d="${path}"/>`;
+        else {
+          ctx.strokeStyle = color;
+          ctx.stroke();
+        }
       }
+      if (still) drawStill(c, W, H, paths);
     }
   }
 
@@ -311,17 +329,21 @@
   function initHeroCanvas() {
     const cv = document.getElementById('hero-canvas');
     if (!cv) return;
-    const ctx = cv.getContext('2d');
     let w, h, parts = [], mx = 0.5, my = 0.5;
     const reduce = window.matchMedia('(max-width: 768px), (prefers-reduced-motion: reduce)').matches;
+    const ctx = reduce ? null : cv.getContext('2d');
     function resize() {
-      w = cv.width = cv.parentElement.clientWidth * devicePixelRatio;
-      h = cv.height = cv.parentElement.clientHeight * devicePixelRatio;
-      cv.style.width = cv.parentElement.clientWidth + 'px';
-      cv.style.height = cv.parentElement.clientHeight + 'px';
+      const { clientWidth, clientHeight } = cv.parentElement;
+      w = cv.width = clientWidth * devicePixelRatio;
+      h = cv.height = clientHeight * devicePixelRatio;
     }
-    resize();
-    window.addEventListener('resize', resize);
+    if (reduce) {
+      w = cv.parentElement.clientWidth * devicePixelRatio;
+      h = cv.parentElement.clientHeight * devicePixelRatio;
+    } else {
+      resize();
+      window.addEventListener('resize', resize);
+    }
     function seed() {
       const n = Math.min(120, Math.floor(innerWidth / 12));
       parts = [];
@@ -330,6 +352,11 @@
       }
     }
     seed();
+    if (reduce) {
+      const dots = parts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="${p.r * 2}" fill="#e11d2a" opacity="${p.a}"/>`);
+      drawStill(cv, w, h, dots.join(''));
+      return;
+    }
     window.addEventListener('mousemove', e => { mx = e.clientX / innerWidth; my = e.clientY / innerHeight; });
     function tick() {
       ctx.clearRect(0, 0, w, h);
@@ -358,8 +385,7 @@
       }
       requestAnimationFrame(tick);
     }
-    if (!reduce) tick();
-    else { for (const p of parts) { ctx.fillStyle = 'rgba(225,29,42,' + p.a + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2, 0, Math.PI * 2); ctx.fill(); } }
+    tick();
   }
 
   /* === HERO VIDEO BACKGROUND === */
@@ -367,17 +393,35 @@
     const wrap = document.getElementById('hero-video-wrap');
     const vid = document.getElementById('hero-bg-video');
     if (!wrap || !vid) return;
+    const mobile = window.matchMedia('(max-width: 768px)').matches;
+    const poster = (mobile && A.heroPosterMobile?.trim()) || A.heroPoster;
     if (A.heroVideo) {
-      if (A.heroPoster) vid.poster = A.heroPoster;
-      const mobile = window.matchMedia('(max-width: 768px)').matches;
+      if (poster) vid.poster = poster;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const overlay = document.getElementById('showreel-overlay');
+      let inView = false;
+      vid.preload = 'none';
       vid.src = (mobile && A.heroVideoMobile?.trim()) || A.heroVideo;
-      if (A.heroPoster && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        vid.preload = 'none';
-        return;
+
+      // Let the browser lay out the hero before starting the decoder. Keep the
+      // soundtrack under user control and never start two players together.
+      function syncHero() {
+        if (document.hidden || overlay?.open || (vid.muted && (!inView || (poster && reduced.matches)))) {
+          vid.pause();
+        } else {
+          vid.play().catch(() => {});
+        }
       }
-      vid.play().catch(() => {});
-    } else if (A.heroPoster) {
-      wrap.style.background = `url(${A.heroPoster}) center/cover no-repeat`;
+      new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        syncHero();
+      }).observe(wrap);
+      document.addEventListener('visibilitychange', syncHero);
+      reduced.addEventListener('change', syncHero);
+      vid.addEventListener('volumechange', syncHero);
+      overlay?.addEventListener('close', syncHero);
+    } else if (poster) {
+      wrap.style.background = `url(${poster}) center/cover no-repeat`;
       vid.style.display = 'none';
     } else {
       wrap.style.display = 'none';
@@ -412,7 +456,6 @@
     const loopSource = A.showreelLoop?.trim();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     let visible = false;
-    let resumeHero = false;
 
     function syncLoop() {
       if (!visible || overlay.open || reduced.matches || document.hidden) {
@@ -441,7 +484,6 @@
 
     function open() {
       if (overlay.open) return;
-      resumeHero = hero && !hero.paused;
       hero?.pause();
       loop.pause();
       video.src = source;
@@ -463,7 +505,6 @@
       video.pause();
       video.removeAttribute('src');
       video.load();
-      if (resumeHero) hero.play().catch(() => {});
       syncLoop();
     });
   }
@@ -532,8 +573,8 @@
     }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
+    // The first observer delivery already reflects the computed page height.
     new ResizeObserver(schedule).observe(document.body);
-    update();
   }
 
   /* === STICKY NAV === */
@@ -544,7 +585,7 @@
     if (!nav) return;
     const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 50);
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+    window.addEventListener('pageshow', onScroll);
     if (burger && mobileMenu) {
       burger.addEventListener('click', () => {
         const open = mobileMenu.classList.toggle('is-open');
@@ -596,6 +637,23 @@
   function drawWorkflowArt() {
     const canvas = document.getElementById('workflow-art');
     if (!canvas) return;
+    if (A.workflowPoster && matchMedia('(max-width: 768px)').matches) {
+      const image = new Image();
+      image.alt = '';
+      image.decoding = 'async';
+      image.fetchPriority = 'high';
+      image.onerror = () => {
+        image.replaceWith(canvas);
+        drawWireframe(canvas);
+      };
+      canvas.replaceWith(image);
+      image.src = A.workflowPoster;
+      return;
+    }
+    drawWireframe(canvas);
+  }
+
+  function drawWireframe(canvas) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     const { sin, cos, PI } = Math;
@@ -683,7 +741,7 @@
       const oldStr = p.oldPrice && available !== false ? `<s>$${p.oldPrice}</s>` : '';
       return `<article class="product-card" role="button" tabindex="0" aria-haspopup="dialog" data-product-open="${p.id}">
         <div class="product-card__cover">
-          ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : productArtwork(id)}
+          ${cover ? `<img class="product-card__cover-img" src="${esc(cover)}" alt="" loading="lazy" />` : ''}
           ${loop?.trim() ? `<video class="product-loop" data-src="${esc(loop.trim())}" muted loop playsinline preload="none" ${cover ? `poster="${esc(cover)}"` : ''} aria-hidden="true"></video>
             <span class="workflow-badge">LIVE WORKFLOW</span>` : ''}
           <div class="product-card__badges">
@@ -701,6 +759,18 @@
         </div>
       </article>`;
     }).join('');
+    // Each procedural cover contains 48 ellipses. Build only the ones near the viewport.
+    const artwork = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        artwork.unobserve(target);
+        const id = target.closest('[data-product-open]').dataset.productOpen;
+        target.insertAdjacentHTML('afterbegin', productArtwork(id));
+      }
+    }, { rootMargin: '400px 0px' });
+    for (const cover of grid.querySelectorAll('.product-card__cover')) {
+      if (!cover.querySelector('img')) artwork.observe(cover);
+    }
   }
 
   function initProductLoops() {
@@ -1507,7 +1577,10 @@
       if (focusedCard && !focusedCard.hidden) focusedCard.focus({ preventScroll: true });
     }
 
-    if (cards.length >= 3) desktopMotion.addEventListener('change', syncLayout);
+    if (cards.length >= 3) {
+      desktopMotion.addEventListener('change', syncLayout);
+      document.addEventListener('motionready', syncLayout, { once: true });
+    }
 
     function updateTabs() {
       tabs[0].parentElement.style.display = cards.length || available.length ? 'flex' : 'none';
@@ -1935,6 +2008,39 @@
     strip.addEventListener('pointerleave', changeSpeed);
   }
 
+  // Only desktop entrances and configured frame sequences need the animation libraries.
+  function initMotion() {
+    const wide = matchMedia('(min-width: 769px)');
+    const mobile = matchMedia('(max-width: 767px)');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let loading = false;
+
+    function load() {
+      const frames = A.anatomy?.[mobile.matches ? 'mobile' : 'desktop'];
+      const sequence = document.getElementById('anatomy') && frames?.base?.trim() && frames.count > 1;
+      if (loading || reduce.matches || (!wide.matches && !sequence)) return;
+      loading = true;
+
+      function ready() {
+        if (!window.gsap || !window.ScrollTrigger) return;
+        initSmoothScroll();
+        document.dispatchEvent(new Event('motionready'));
+        initGSAP();
+      }
+
+      if (window.gsap && window.ScrollTrigger) return ready();
+      for (const file of ['gsap', 'ScrollTrigger']) {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/' + file + '.min.js';
+        script.async = false;
+        if (file === 'ScrollTrigger') script.onload = ready;
+        document.head.appendChild(script);
+      }
+    }
+    for (const query of [wide, mobile, reduce]) query.addEventListener('change', load);
+    load();
+  }
+
   /* === GSAP ANIMATIONS === */
   // Keep one animation clock and leave touch scrolling and nested dialogs native.
   function initSmoothScroll() {
@@ -2032,14 +2138,19 @@
 
   /* === INIT === */
   document.addEventListener('DOMContentLoaded', () => {
-    // Shared across all pages
-    initGlobalCanvas();
+    // Canvas sizing needs the viewport and the laid-out hero. Wait for the
+    // first layout instead of forcing it once here and again after rendering cards.
+    const firstLayout = new ResizeObserver(() => {
+      firstLayout.disconnect();
+      initGlobalCanvas();
+      initHeroCanvas();
+    });
+    firstLayout.observe(document.body);
+
     initNav();
-    initSmoothScroll();
     initCardKeyboard();
 
     // index.html specific
-    initHeroCanvas();
     initHeroVideo();
     initHeroMute();
     initShowreelOverlay();
@@ -2075,7 +2186,6 @@
     initReveal();
     initHomeScroll();
 
-    // GSAP after libs loaded
-    setTimeout(initGSAP, 100);
+    initMotion();
   });
 })();
