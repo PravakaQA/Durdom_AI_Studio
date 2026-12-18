@@ -1595,6 +1595,45 @@
   }
 
   /* === GSAP ANIMATIONS === */
+  // Keep one animation clock and leave touch scrolling and nested dialogs native.
+  function initSmoothScroll() {
+    if (!window.Lenis || !window.gsap || !window.ScrollTrigger) return;
+    const desktop = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const overlays = document.querySelectorAll('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay');
+    let lenis;
+    const tick = seconds => lenis.raf(seconds * 1000);
+    const syncLock = () => {
+      if ([...overlays].some(el => el.matches('.is-open, [open]'))) lenis.stop();
+      else lenis.start();
+    };
+    const observer = new MutationObserver(syncLock);
+
+    function syncScroll() {
+      if (desktop.matches) {
+        gsap.registerPlugin(ScrollTrigger);
+        lenis = new Lenis({
+          autoRaf: false,
+          lerp: 0.12,
+          prevent: el => el.matches?.('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay, textarea, select')
+        });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        overlays.forEach(el => observer.observe(el, { attributeFilter: ['class', 'open'] }));
+        syncLock();
+      } else if (lenis) {
+        observer.disconnect();
+        gsap.ticker.remove(tick);
+        gsap.ticker.lagSmoothing(500, 33);
+        lenis.destroy();
+        lenis = null;
+      }
+    }
+
+    desktop.addEventListener('change', syncScroll);
+    syncScroll();
+  }
+
   function initGSAP() {
     if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1642,6 +1681,7 @@
     // Shared across all pages
     initGlobalCanvas();
     initNav();
+    initSmoothScroll();
     initCardKeyboard();
 
     // index.html specific
