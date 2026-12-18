@@ -1585,10 +1585,10 @@
   /* === GSAP ANIMATIONS === */
   // Keep one animation clock and leave touch scrolling and nested dialogs native.
   function initSmoothScroll() {
-    if (!window.Lenis || !window.gsap || !window.ScrollTrigger) return;
+    if (!window.gsap || !window.ScrollTrigger) return;
     const desktop = matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
     const overlays = document.querySelectorAll('.modal, .mobile-menu, .photo-lightbox, #showreel-overlay');
-    let lenis;
+    let lenis, loading = false;
     const tick = seconds => lenis.raf(seconds * 1000);
     const syncLock = () => {
       if ([...overlays].some(el => el.matches('.is-open, [open]'))) lenis.stop();
@@ -1597,7 +1597,21 @@
     const observer = new MutationObserver(syncLock);
 
     function syncScroll() {
-      if (desktop.matches) {
+      if (desktop.matches && !lenis && !loading) {
+        if (!window.Lenis) {
+          loading = true;
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/lenis@1.3.17/dist/lenis.min.js';
+          script.integrity = 'sha384-4EgXbGZLDwcPHcRGrHOxm1OvumWUqhr/ts6eapdZnak6ORZAsSE3fMd0niykaSkw';
+          script.crossOrigin = 'anonymous';
+          script.onload = () => {
+            loading = false;
+            if (window.Lenis) syncScroll();
+          };
+          script.onerror = () => { loading = false; };
+          document.head.appendChild(script);
+          return;
+        }
         gsap.registerPlugin(ScrollTrigger);
         lenis = new Lenis({
           autoRaf: false,
@@ -1609,7 +1623,7 @@
         gsap.ticker.lagSmoothing(0);
         overlays.forEach(el => observer.observe(el, { attributeFilter: ['class', 'open'] }));
         syncLock();
-      } else if (lenis) {
+      } else if (!desktop.matches && lenis) {
         observer.disconnect();
         gsap.ticker.remove(tick);
         gsap.ticker.lagSmoothing(500, 33);
@@ -1638,13 +1652,13 @@
     });
     // Service cards v2
     gsap.utils.toArray('.service-card-v2').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.06, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Product cards
     gsap.utils.toArray('.product-card').forEach((el, i) => {
       const delay = Math.min(i, 2) * 0.06;
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Stack rows
@@ -1654,12 +1668,12 @@
     });
     // OFM blocks
     gsap.utils.toArray('.ofm-card, .problem-col, .system-item, .audience-card').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.05, ease: 'power3.out',
         scrollTrigger: { trigger: el.parentElement, start: 'top 88%', once: true } });
     });
     // Drive cards
     gsap.utils.toArray('.drive-card').forEach((el, i) => {
-      gsap.from(el, { y: 24, opacity: 0, duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
+      gsap.from(el, { y: 24, opacity: 0, clearProps: 'transform', duration: 0.6, delay: i === 0 ? 0 : i * 0.08, ease: 'power3.out',
         scrollTrigger: { trigger: el, start: 'top 88%', once: true } });
     });
   }
