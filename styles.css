@@ -168,9 +168,45 @@ section { padding: 96px 0; position: relative; }
 }
 .project-link:hover { background: var(--red-deep); }
 body:has(.modal.is-open, .mobile-menu.is-open, .photo-lightbox.is-open, .showreel-overlay[open]) .project-link { visibility: hidden; }
-@media (max-width: 768px) {
-  .project-link:not([hidden]) { left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+/* Keep Telegram outside the 1104px content column. */
+@media (max-width: 1640px) {
+  .project-link:not([hidden]) { padding: 0; width: 52px; right: 20px; }
+  .project-link span { display: none; }
+  .project-link svg { width: 24px; height: 24px; }
+}
+@media (max-width: 1289px) {
   html:has(#project-link:not([hidden])) { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .project-link:not([hidden]) {
+    left: 12px;
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: 720px;
+    margin-inline: auto;
+    box-shadow: none;
+  }
+  .project-link span { display: inline; }
+  .project-link::before {
+    content: '';
+    pointer-events: none;
+    position: fixed;
+    inset: auto 0 0;
+    height: calc(76px + env(safe-area-inset-bottom));
+    z-index: -1;
+    background: var(--base);
+    border-top: 1px solid var(--line);
+  }
+  .project-link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--red);
+  }
+  .project-link:hover::after { background: var(--red-deep); }
+}
+@media (max-width: 768px) {
   #hero { min-height: 100svh; }
   #hero .aurora { animation: none; filter: none; opacity: .35; }
   #hero .grain { display: none; }
@@ -1463,6 +1499,7 @@ body:has(.showreel-overlay[open]) { overflow: hidden; }
 .pack-access { margin-top: 6px; font-size: 12px; line-height: 1.5; }
 .pack-note, .modal__section .pack-note { margin-top: 12px; color: var(--ink); font-size: 13px; }
 .pack-art {
+  content-visibility: auto;
   position: absolute;
   inset: 0;
   display: grid;
