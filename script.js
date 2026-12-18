@@ -1306,6 +1306,8 @@
     function renderGrid(grid) {
       if (!grid) return;
       if (!works.length) {
+        // Keep the portfolio page's existing inquiry link in the empty state.
+        if (grid.querySelector('.showreel-placeholder')) return;
         grid.innerHTML = `<div class="showreel-placeholder reveal is-visible"><div class="section-label">СКОРО</div><p>Кейсы обновляются</p></div>`;
         return;
       }
