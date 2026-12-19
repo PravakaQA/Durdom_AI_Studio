@@ -114,3 +114,14 @@ window.DURDOM_ASSETS = {
     video: { preview: "cover-drive-video.webp" }  // Ссылка: ВИДЕО — смотреть архив
   }
 };
+
+// On the Arsenal page, start the mobile hero before the shared script runs.
+if (typeof document !== 'undefined' && document.getElementById('workflow-art') &&
+    window.DURDOM_ASSETS.workflowPoster && window.matchMedia('(max-width: 768px)').matches) {
+  const poster = document.createElement('link');
+  poster.rel = 'preload';
+  poster.as = 'image';
+  poster.fetchPriority = 'high';
+  poster.href = window.DURDOM_ASSETS.workflowPoster;
+  document.head.append(poster);
+}

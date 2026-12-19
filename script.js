@@ -585,7 +585,11 @@
     if (!nav) return;
     const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 50);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pageshow', onScroll);
+    // The initial scroll event covers anchor jumps and scroll restoration.
+    // Reading scrollY on every pageshow forces layout while fonts are swapping.
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) onScroll();
+    });
     if (burger && mobileMenu) {
       burger.addEventListener('click', () => {
         const open = mobileMenu.classList.toggle('is-open');
@@ -764,12 +768,12 @@
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         artwork.unobserve(target);
-        const id = target.closest('[data-product-open]').dataset.productOpen;
-        target.insertAdjacentHTML('afterbegin', productArtwork(id));
+        const cover = target.querySelector('.product-card__cover');
+        cover.insertAdjacentHTML('afterbegin', productArtwork(target.dataset.productOpen));
       }
     }, { rootMargin: '400px 0px' });
-    for (const cover of grid.querySelectorAll('.product-card__cover')) {
-      if (!cover.querySelector('img')) artwork.observe(cover);
+    for (const card of grid.children) {
+      if (!card.querySelector('.product-card__cover-img')) artwork.observe(card);
     }
   }
 
@@ -1755,9 +1759,9 @@
       grid.innerHTML = sources.map((src, i) => {
         const label = video ? 'Animator' : 'X-MODE';
         const media = video
-          ? `<video src="${esc(src)}" muted loop playsinline preload="none"></video><span class="play-icon" aria-hidden="true">▶</span>`
+          ? `<span class="play-icon" aria-hidden="true">▶</span>`
           : `<img src="${esc(src)}" alt="${label}" loading="lazy" />`;
-        return `<button type="button" class="nsfw-card nsfw-blur${video ? ' video-card' : ''}" aria-label="Показать ${label} ${i+1}, 18+" aria-expanded="false">
+        return `<button type="button" class="nsfw-card nsfw-blur${video ? ' video-card' : ''}" ${video ? `data-video="${esc(src)}"` : ''} aria-label="Показать ${label} ${i+1}, 18+" aria-expanded="false">
           ${media}
           <span class="nsfw-overlay" aria-hidden="true">
             <svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -1863,7 +1867,9 @@
         if (!card.classList.contains('revealed')) {
           card.classList.add('revealed');
           card.setAttribute('aria-expanded', 'true');
-          if (card.matches('.video-card')) openLightbox(card.querySelector('video').src, true, false);
+          // Private clips only play in the lightbox. Reuse its single player.
+          if (card.dataset.video) openLightbox(card.dataset.video, true, false);
+          else if (card.matches('.video-card')) openLightbox(card.querySelector('video').src, true, false);
           return;
         }
         const vid = card.querySelector('video');
