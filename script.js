@@ -559,6 +559,12 @@
     let pending = false;
     function update() {
       pending = false;
+      // At the top neither the page height nor the form position is needed.
+      if (window.scrollY <= 0) {
+        bar.style.transform = 'scaleX(0)';
+        link.hidden = true;
+        return;
+      }
       const range = document.documentElement.scrollHeight - window.innerHeight;
       const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
       const afterHero = hero.getBoundingClientRect().bottom <= nav.offsetHeight;
@@ -1053,12 +1059,12 @@
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         covers.unobserve(target);
-        const id = target.closest('[data-service-open]').dataset.serviceOpen;
-        target.insertAdjacentHTML('afterbegin', serviceCover(id));
+        const cover = target.querySelector('.service-cover-bg');
+        cover.insertAdjacentHTML('afterbegin', serviceCover(target.dataset.serviceOpen));
       }
     }, { rootMargin: '420px 0px' });
     grid.querySelectorAll('[data-service-open]').forEach(card => {
-      if (delayed.has(card.dataset.serviceOpen)) covers.observe(card.querySelector('.service-cover-bg'));
+      if (delayed.has(card.dataset.serviceOpen)) covers.observe(card);
     });
   }
 

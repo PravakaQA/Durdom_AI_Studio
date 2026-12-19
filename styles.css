@@ -1211,11 +1211,12 @@ html:has(.showreel-grid.is-horizontal) { scroll-behavior: auto; }
 @media (max-width: 768px) {
   @supports (contain-intrinsic-block-size: auto 420px) {
     main:not(:has(:target)) :is(.product-grid > .product-card, #why, #stack, #faq,
-        #services, #showreel, #process, #calculator, #inquiry,
+        #anatomy:not(.is-sequence), #services, #showreel, #process, #calculator, #inquiry,
         #arsenal-method, #arsenal-plans, #ofm-system, #arsenal-faq) {
       content-visibility: auto;
       contain-intrinsic-block-size: auto var(--estimated-height, 1100px);
     }
+    #anatomy { --estimated-height: 700px; }
     #services { --estimated-height: 4700px; }
     #showreel, #inquiry { --estimated-height: 850px; }
     #process { --estimated-height: 580px; }
