@@ -557,16 +557,19 @@
     const link = document.getElementById('project-link');
     const nav = document.getElementById('site-nav');
     let pending = false;
+    let scrolled = false;
     function update() {
       pending = false;
       // At the top neither the page height nor the form position is needed.
-      if (window.scrollY <= 0) {
+      const y = window.scrollY;
+      scrolled = y > 0;
+      if (!scrolled) {
         bar.style.transform = 'scaleX(0)';
         link.hidden = true;
         return;
       }
       const range = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = range > 0 ? Math.min(1, Math.max(0, window.scrollY / range)) : 0;
+      const progress = range > 0 ? Math.min(1, Math.max(0, y / range)) : 0;
       const afterHero = hero.getBoundingClientRect().bottom <= nav.offsetHeight;
       const beforeForm = contactStart.getBoundingClientRect().top > window.innerHeight;
       bar.style.transform = 'scaleX(' + progress + ')';
@@ -578,9 +581,14 @@
       requestAnimationFrame(update);
     }
     window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    // The first observer delivery already reflects the computed page height.
-    new ResizeObserver(schedule).observe(document.body);
+    // CSS and the hidden attribute already describe the initial top position.
+    // Only recompute progress on resize once a scroll has actually occurred.
+    const resize = () => { if (scrolled) schedule(); };
+    window.addEventListener('resize', resize);
+    new ResizeObserver(resize).observe(document.body);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) schedule();
+    });
   }
 
   /* === STICKY NAV === */
