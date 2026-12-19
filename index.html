@@ -9,12 +9,24 @@
   <meta property="og:description" content="Сценический визуал, клипы, промо и AI-образы. Любые форматы и разрешения." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="mark.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://res.cloudinary.com" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-latin.woff2" />
+  <link rel="stylesheet" href="fonts/site.css" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="wordmark.js" defer></script>
+  <script src="assets.js" defer></script>
+  <script src="script.js" defer></script>
+  <script src="anatomy.js" defer></script>
+  <meta property="og:image" content="https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg" />
+  <meta property="og:url" content="https://durdom.work/" />
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
   <div class="global-bg"></div>
   <canvas class="global-canvas" id="global-canvas"></canvas>
@@ -23,7 +35,7 @@
   <header class="site-nav" id="site-nav">
     <div class="container">
       <a href="index.html" class="nav-logo">
-        <img src="logo_horizontal.svg" alt="DURDOM AI STUDIO" />
+        <img src="logo_horizontal.svg" width="162" height="36" alt="DURDOM AI STUDIO" />
       </a>
       <nav class="nav-links" id="nav-links">
         <a href="index.html" class="is-active" data-nav>Главная</a>
@@ -34,7 +46,7 @@
         <a href="index.html#inquiry" data-nav>Контакт</a>
       </nav>
       <a href="index.html#inquiry" class="btn btn--primary nav-cta">Обсудить проект</a>
-      <button class="nav-burger" id="nav-burger" type="button" aria-label="Меню">
+      <button class="nav-burger" id="nav-burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Меню">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -67,30 +79,90 @@
 
       <div class="container hero__inner">
         <div class="content">
-          <div class="tag">AI PRODUCTION STUDIO</div>
-          <h1 class="wordmark">
-            <span class="l1" id="wm-title"></span>
-            <span class="l2">AI STUDIO</span>
+          <div class="tag">01 · AI PRODUCTION STUDIO</div>
+          <h1 class="wordmark" aria-label="DURDOM AI STUDIO">
+            <span class="l1" id="wm-title" aria-hidden="true">DURDOM</span>
+            <span class="l2" aria-hidden="true">AI STUDIO</span>
           </h1>
           <div class="bar"></div>
-          <p class="sub">AI&#8209;продакшн для артистов и&nbsp;шоу. Сценический визуал, клипы, промо и&nbsp;AI&#8209;образы&nbsp;— от&nbsp;концепта до&nbsp;финала под&nbsp;спеки площадки.</p>
+          <p class="sub">AI-продакшн полного цикла: ролики, визуал и персонажи для артистов, брендов и шоу. Генерация, 3D и реальная съёмка в одной команде.</p>
           <div class="cta">
-            <a href="#inquiry" class="btn btn-primary">Обсудить проект</a>
-            <button class="btn btn-ghost" id="showreel-play-btn" type="button">Смотреть шоурил</button>
+            <a href="#inquiry" class="btn btn--primary">Обсудить проект
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg>
+            </a>
+            <button class="btn btn--secondary" id="showreel-play-btn" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>Смотреть шоурил</button>
           </div>
         </div>
-        <!-- Task 5: updated chips -->
-        <div class="chips">Любые форматы и разрешения — от вертикали для соцсетей до 4K+ под LED-экраны · финал под спеки любой площадки</div>
       </div>
+      <div class="chips">Любые форматы и разрешения — от вертикали для соцсетей до 4K+ под LED-экраны · финал под спеки любой площадки</div>
       <!-- Task 8: mute toggle -->
-      <button class="hero-mute-toggle" id="hero-mute-toggle" type="button" aria-label="Включить звук">🔇</button>
+      <button class="hero-mute-toggle" id="hero-mute-toggle" type="button" aria-label="Включить звук" aria-pressed="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9h4l5-4v14l-5-4H3z"/>
+          <path class="sound-off" d="m16 10 5 5m-5 0 5-5"/>
+          <path class="sound-on" d="M16 9q3 3 0 6m3-9q6 6 0 12"/>
+        </svg>
+      </button>
+    </section>
+
+    <!-- Промежуточные кадры и статичный постер задаются в assets.js. -->
+    <section id="anatomy" aria-labelledby="anatomy-title" hidden>
+      <div class="container anatomy-stage">
+        <h2 class="section-label" id="anatomy-title">Анатомия продакшна</h2>
+        <div class="anatomy-art">
+          <img alt="Рыцарский шлем DURDOM" decoding="async" loading="lazy" hidden>
+          <canvas aria-hidden="true"></canvas>
+        </div>
+        <ol class="anatomy-layers" role="list">
+          <li>
+            <span>01</span>
+            <h3>AI-генерация</h3>
+            <p>Создаём образы и детали кадра.</p>
+            <svg aria-hidden="true">
+              <path pathLength="1"/>
+              <circle r="3"/>
+            </svg>
+          </li>
+          <li>
+            <span>02</span>
+            <h3>3D и Blender</h3>
+            <p>Строим сцену и задаём путь камеры.</p>
+            <svg aria-hidden="true">
+              <path pathLength="1"/>
+              <circle r="3"/>
+            </svg>
+          </li>
+          <li>
+            <span>03</span>
+            <h3>Реальная съёмка</h3>
+            <p>Снимаем живые планы на площадке.</p>
+            <svg aria-hidden="true">
+              <path pathLength="1"/>
+              <circle r="3"/>
+            </svg>
+          </li>
+          <li>
+            <span>04</span>
+            <h3>Монтаж, звук, цвет</h3>
+            <p>Собираем финальную версию ролика.</p>
+            <svg aria-hidden="true">
+              <path pathLength="1"/>
+              <circle r="3"/>
+            </svg>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="studio-stats" aria-label="Студия в цифрах" hidden>
+      <dl class="container studio-stats"></dl>
     </section>
 
     <!-- Showreel overlay -->
-    <div class="showreel-overlay" id="showreel-overlay" aria-hidden="true">
-      <button class="showreel-overlay__close" id="showreel-close" aria-label="Закрыть">×</button>
+    <dialog class="showreel-overlay" id="showreel-overlay" aria-label="Шоурил DURDOM AI STUDIO">
+      <button class="showreel-overlay__close" id="showreel-close" type="button" aria-label="Закрыть шоурил" autofocus>×</button>
       <video class="showreel-overlay__video" id="showreel-video" controls playsinline preload="none"></video>
-    </div>
+    </dialog>
 
     <!-- ========== MARQUEE (Task 5) ========== -->
     <div class="marquee" aria-hidden="true">
@@ -128,8 +200,54 @@
         <div class="section-head reveal">
           <div class="section-label">02 · УСЛУГИ</div>
           <h2>Что мы делаем</h2>
-          <p>Полный цикл AI-продакшна — от брифа до финального файла. Прайс — по запросу в Telegram.</p>
+          <p>Полный цикл AI-продакшна — от брифа до финального файла.</p>
         </div>
+        <!-- Decorative line icons for services without a supplied cover. -->
+        <svg width="0" height="0" aria-hidden="true" class="service-symbols" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <g id="service-guides" stroke-width="1">
+              <circle cx="120" cy="72" r="66" stroke-dasharray="1 5" opacity=".65"/>
+              <circle cx="120" cy="72" r="58" opacity=".24"/>
+              <path d="M4 72h48m136 0h48M120 0v16m0 112v16" stroke-dasharray="3 4" opacity=".55"/>
+              <path d="M20 33v-9h10m180 0h10v9M20 111v9h10m180 0h10v-9M46 68v8m148-8v8"/>
+            </g>
+            <g id="service-orbit">
+              <path d="m120 24 42 24v48l-42 24-42-24V48Z M78 48l42 24 42-24m-42 24v48"/>
+              <path d="m78 96 42-24 42 24m-42-72v48" stroke-dasharray="3 5" opacity=".4"/>
+              <path d="m92 40 42 24v48m14-8V56l-42-24M78 64l42 24 42-24M78 80l42 24 42-24" opacity=".35" stroke-width="1"/>
+              <path stroke="#ff3443" d="M77 60c-36 10-46 23-29 32 21 12 92 6 133-11 34-14 27-28-14-30m11-6-12 6 10 8"/>
+            </g>
+            <g id="service-facades">
+              <path d="M37 112h166M55 112V60l37-12m-17 64V49l35-13m-15 76V30l40-13 43 14v81m-43-95v95"/>
+              <path d="M102 32v80m10-84v84m11-87v87m22-87v87m11-83v83m11-80v80M61 66v46m7-49v49m14-57v57m6-60v60" stroke-width="1" opacity=".45"/>
+              <path stroke="#ff3443" d="M95 55l40-12 43 13v36l-43-5-40 5zM135 43v44M95 74l40-9 43 10"/>
+              <path stroke="#ff3443" stroke-dasharray="1 4" d="M100 60l35-10 38 11m-73 5 35-9 38 11m-73 12 35-7 38 8m-73 5 35-6 38 6"/>
+            </g>
+            <g id="service-trailers">
+              <path d="M120 42C98 42 96 32 80 39 65 45 57 77 54 95s12 25 24 15l21-20h42l21 20c12 10 27 3 24-15s-11-50-26-56c-16-7-18 3-40 3Z"/>
+              <path d="M60 95q22-10 16-45M180 95q-22-10-16-45M108 51h24" opacity=".45"/>
+              <path stroke="#ff3443" d="M84 54h8v8h8v8h-8v8h-8v-8h-8v-8h8z"/>
+              <g stroke="#ff3443">
+                <circle cx="151" cy="55" r="4"/><circle cx="151" cy="77" r="4"/>
+                <circle cx="140" cy="66" r="4"/><circle cx="162" cy="66" r="4"/>
+              </g>
+              <circle cx="111" cy="77" r="5"/><circle cx="129" cy="77" r="5"/>
+            </g>
+            <g id="service-trial">
+              <path d="M67 53h106v60H67zM67 53l-5-17 102-24 4 17Z M67 70h106"/>
+              <path stroke="#ff3443" d="m80 32 16 14m5-19 16 14m5-19 16 14m5-19 16 14M76 70l12-17m10 17 12-17m10 17 12-17m10 17 12-17"/>
+              <path stroke="#ff3443" d="M113 80v23l19-11.5Z"/>
+              <path d="M75 78h13m-13 7h7m70 20h13v-9" opacity=".55"/>
+            </g>
+            <g id="service-subscription">
+              <rect x="61" y="45" width="100" height="68" rx="6"/>
+              <path d="M72 38V35a4 4 0 0 1 4-4h95a4 4 0 0 1 4 4v61a4 4 0 0 1-4 4h-3M61 60h100"/>
+              <path d="M69 52.5h11m6 0h4m6 0h4m38 0h14" opacity=".7"/>
+              <path stroke="#ff3443" d="M89 87a22 22 0 0 1 41-7m0-10v10h-10m13 7a22 22 0 0 1-41 7m0 10V94h10"/>
+              <path d="M107 78v17l13-8.5Z"/>
+            </g>
+          </defs>
+        </svg>
         <div class="product-grid" id="services-grid"></div>
       </div>
     </section>
@@ -138,9 +256,11 @@
     <div class="modal" id="service-modal" aria-hidden="true">
       <div class="modal__overlay" data-modal-close></div>
       <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="svc-modal-title">
-        <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+        <div class="modal__bar" data-label="Услуги">
+          <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+        </div>
         <div class="modal__media">
-          <div class="modal__cover" style="background:linear-gradient(135deg,#0a0a0a,#1a0808);display:flex;align-items:center;justify-content:center;min-height:300px">
+          <div class="modal__cover" id="svc-modal-cover">
             <span style="font-family:var(--font-display);font-size:32px;font-weight:800;color:var(--ink);opacity:.3;text-transform:uppercase">DURDOM</span>
           </div>
         </div>
@@ -167,23 +287,38 @@
           <p>Кейсы, клипы, промо и AI-образы. Только SFW-контент.</p>
         </div>
 
+        <div class="reel-preview" id="reel-preview" hidden>
+          <video muted loop playsinline preload="none" aria-hidden="true"></video>
+          <button class="reel-preview__play" type="button" aria-haspopup="dialog" aria-controls="showreel-overlay" hidden>
+            <span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 2 18 10 5 18Z"/></svg>Смотреть шоурил</span>
+          </button>
+        </div>
+
         <!-- OG Buda featured -->
         <div class="featured-case reveal" id="featured-case"></div>
+        <!-- Category filter tabs (shown when works[] is not empty) -->
+        <div class="showreel-tabs" role="group" aria-label="Категории работ" id="showreel-tabs" style="display:none">
+          <button class="showreel-tab is-active" type="button" data-filter="all">Все</button>
+          <button class="showreel-tab" type="button" data-filter="Авто">Авто</button>
+          <button class="showreel-tab" type="button" data-filter="Продукт">Продукт</button>
+          <button class="showreel-tab" type="button" data-filter="Фэшн">Фэшн</button>
+          <button class="showreel-tab" type="button" data-filter="Игры">Игры</button>
+          <button class="showreel-tab" type="button" data-filter="Фасады">Фасады</button>
+          <button class="showreel-tab" type="button" data-filter="Кино">Кино</button>
+        </div>
         <!-- Works grid from assets.js -->
         <div class="showreel-grid" id="showreel-grid"></div>
 
         <!-- Task 4: Google Drive portfolio links -->
         <div class="drive-cards-grid reveal">
           <a href="https://drive.google.com/drive/u/0/folders/1uKZxNZy6cyhTm8up0E-hTRHEQsz2lCz-" target="_blank" rel="noopener" class="drive-card" id="drive-photo">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#1a0808)">
-              <span class="drive-card__icon">📸</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ФОТО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
           </a>
           <a href="https://drive.google.com/drive/u/0/folders/1bvKDHB0F9IIdoLWJG09wsCSOWmcuOzgq" target="_blank" rel="noopener" class="drive-card" id="drive-video">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#0a0515)">
-              <span class="drive-card__icon">🎬</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ВИДЕО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
@@ -198,31 +333,90 @@
 
     <div class="section-line"></div>
 
-    <!-- ========== 04 · PROCESS ========== -->
-    <section id="process">
+    <!-- ========== 04 · STUDIO ========== -->
+    <section id="why" aria-labelledby="why-title">
       <div class="container">
         <div class="section-head reveal">
-          <div class="section-label">04 · ПРОЦЕСС</div>
-          <h2>Как работаем</h2>
-          <p>Пять шагов от идеи до готового файла.</p>
+          <div class="section-label">04 · СТУДИЯ</div>
+          <h2 id="why-title">Почему DURDOM</h2>
         </div>
-        <div class="process-timeline reveal">
-          <div class="process-step"><div class="process-step__number">01</div><div><h3>Бриф</h3><p>Обсуждаем задачу, формат, площадку, спеки и дедлайн.</p></div></div>
-          <div class="process-step"><div class="process-step__number">02</div><div><h3>Концепт-карты</h3><p>Визуальные референсы, мудборды и раскадровка.</p></div></div>
-          <div class="process-step"><div class="process-step__number">03</div><div><h3>Генерация</h3><p>Подбираем лучший пайплайн под задачу и запускаем.</p></div></div>
-          <div class="process-step"><div class="process-step__number">04</div><div><h3>Монтаж и грейдинг</h3><p>Сборка, композитинг, цветокор, ритм и звук.</p></div></div>
-          <div class="process-step"><div class="process-step__number">05</div><div><h3>Финал</h3><p>Под спеки площадки: формат, кодек, fps, разрешение.</p></div></div>
+        <div class="studio-grid">
+          <article class="studio-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M3 14V4h10m22 0h10v10M3 34v10h10m22 0h10V34"/>
+              <path d="m24 8 14 8v16l-14 8-14-8V16zM10 16l14 8 14-8M24 24v16"/>
+            </svg>
+            <h3>AI + 3D + камера</h3>
+            <p>Не ограничены одной нейросетью: строим сцену в Blender, снимаем живые планы на профессиональную технику и дорисовываем генерацией. Поэтому физика и свет выглядят как в кино, а не как «нейрокартинка».</p>
+          </article>
+          <article class="studio-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M21 35H6a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3h33a3 3 0 0 1 3 3v4M9 14h9M9 14v7m10 14v6h-7"/>
+              <rect x="26" y="18" width="18" height="25" rx="3"/><path d="M33 38h4"/>
+            </svg>
+            <h3>Любой формат</h3>
+            <p>От вертикали для Reels до 4K+ под LED-экраны и медиафасады. Один мастер режем под все площадки.</p>
+          </article>
+          <article class="studio-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <path d="M42 18A19 19 0 0 0 6 18m0-10v10h10m-10 12a19 19 0 0 0 36 0m0 10V30H32"/>
+              <path d="m17 24 5 5 10-11"/>
+            </svg>
+            <h3>Правки включены</h3>
+            <p>Два круга правок в стоимости. Понятные сроки, оплата этапами.</p>
+          </article>
+          <article class="studio-card reveal">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <rect x="3" y="17" width="13" height="14" rx="3"/>
+              <rect x="32" y="4" width="13" height="13" rx="3"/>
+              <rect x="32" y="31" width="13" height="13" rx="3"/>
+              <path d="M16 24h4q4 0 4-4v-6q0-4 4-4h4M20 24q4 0 4 4v6q0 4 4 4h4"/>
+            </svg>
+            <h3>Свои инструменты</h3>
+            <p>Мы разрабатываем собственные воркфлоу, поэтому делаем то, что не умеют готовые сервисы.</p>
+          </article>
         </div>
       </div>
     </section>
 
     <div class="section-line"></div>
 
-    <!-- ========== 05 · STACK & SKILLS (Task 6) ========== -->
+    <!-- ========== 05 · PROCESS ========== -->
+    <section id="process">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-label">05 · ПРОЦЕСС</div>
+          <h2>Как мы работаем</h2>
+          <p>Четыре шага от идеи до готового файла.</p>
+        </div>
+        <ol class="process-timeline">
+          <li class="process-step">
+            <span class="process-step__number" aria-hidden="true">01</span>
+            <div><h3>Бриф</h3><p>15 минут в Telegram: задача, референсы, сроки, бюджет.</p></div>
+          </li>
+          <li class="process-step">
+            <span class="process-step__number" aria-hidden="true">02</span>
+            <div><h3>Концепт и раскадровка</h3><p>Показываем идею кадрами до производства, а не после.</p></div>
+          </li>
+          <li class="process-step">
+            <span class="process-step__number" aria-hidden="true">03</span>
+            <div><h3>Продакшн</h3><p>Генерация, 3D, съёмка, монтаж, звук, цвет.</p></div>
+          </li>
+          <li class="process-step">
+            <span class="process-step__number" aria-hidden="true">04</span>
+            <div><h3>Сдача и правки</h3><p>Мастер + версии под площадки, два круга правок.</p></div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+
+    <!-- ========== 06 · STACK & SKILLS (Task 6) ========== -->
     <section id="stack">
       <div class="container">
         <div class="section-head reveal">
-          <div class="section-label">05 · СТЕК И СКИЛЫ</div>
+          <div class="section-label">06 · СТЕК И СКИЛЫ</div>
           <h2>Технологии</h2>
         </div>
         <div class="stack-grid reveal">
@@ -256,79 +450,116 @@
 
     <div class="section-line"></div>
 
-    <!-- ========== 06 · REVIEWS ========== -->
-    <section id="reviews">
+    <!-- ========== 07 · REVIEWS ========== -->
+    <section id="reviews" style="display:none">
       <div class="container">
         <div class="section-head reveal">
-          <div class="section-label">06 · ОТЗЫВЫ</div>
+          <div class="section-label">07 · ОТЗЫВЫ</div>
           <h2>Что говорят</h2>
         </div>
         <div class="reviews-wrap reveal">
-          <div class="reviews-slider" id="reviews-slider">
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=11" alt="Артём" loading="lazy" /><div><div class="review-card__name">Артём</div><div class="review-card__role">AI-креатор</div></div></div><div class="review-card__text">Система Animator — это реально топ. За пару дней собрал воронку, которая работает на автомате. Поддержка в чате всегда на связи.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=12" alt="Илья" loading="lazy" /><div><div class="review-card__name">Илья</div><div class="review-card__role">Фрилансер</div></div></div><div class="review-card__text">X-MODE даёт уровень реализма, который раньше был только в дорогих студиях. Лица, кожа, детали — всё фотореал. Окупил за первую неделю.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=33" alt="Никита" loading="lazy" /><div><div class="review-card__name">Никита</div><div class="review-card__role">Продюсер</div></div></div><div class="review-card__text">Комьюнити — это не просто чат, а реальная система. Гайды, обновления, разборы кейсов. Ничего лишнего, только рабочие связки.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=53" alt="Данил" loading="lazy" /><div><div class="review-card__name">Данил</div><div class="review-card__role">Контент-мейкер</div></div></div><div class="review-card__text">Пришёл без опыта, за две недели запустил первого AI-персонажа. Курс по Higgsfield — лучший вход в нишу видео.</div><div class="review-card__stars">★★★★★</div></article>
-            <article class="review-card"><div class="review-card__header"><img class="review-card__avatar" src="https://i.pravatar.cc/88?img=59" alt="Максим" loading="lazy" /><div><div class="review-card__name">Максим</div><div class="review-card__role">SMM-специалист</div></div></div><div class="review-card__text">Качество визуала — на уровне продакшн-студии. Для моих клиентов это идеальное решение: быстро, красиво, стабильно.</div><div class="review-card__stars">★★★★★</div></article>
-          </div>
+          <div class="reviews-slider" id="reviews-slider"></div>
           <div class="reviews-arrows"><button class="reviews-arrow" id="reviews-prev" aria-label="Предыдущий">←</button><button class="reviews-arrow" id="reviews-next" aria-label="Следующий">→</button></div>
         </div>
       </div>
     </section>
 
-    <div class="section-line"></div>
+    <div class="section-line" id="reviews-divider" style="display:none"></div>
 
-    <!-- ========== 07 · FAQ (Task 7: expanded) ========== -->
+    <!-- ========== 08 · FAQ (Task 7: expanded) ========== -->
     <section id="faq">
       <div class="container">
         <div class="section-head reveal">
-          <div class="section-label">07 · FAQ</div>
+          <div class="section-label">08 · FAQ</div>
           <h2>Частые вопросы</h2>
         </div>
         <div class="faq-list reveal" id="faq-list">
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое DURDOM AI STUDIO?</button><div class="faq-a" role="region"><p>DURDOM AI STUDIO — это AI-продакшн студия для артистов, шоу и брендов. Мы создаём сценический визуал, клипы, промо, AI-образы и контент — от концепта до финального файла. Работаем со всеми ведущими AI-моделями и собственными пайплайнами.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Сколько стоит проект?</button><div class="faq-a" role="region"><p>Каждый проект считается индивидуально — зависит от объёма, сроков и формата. Напиши в Telegram <a href="https://t.me/Pravaka" target="_blank" style="color:var(--red)">@Pravaka</a> или оставь заявку — пришлём прайс и предложим варианты под бюджет.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Сколько стоит проект?</button><div class="faq-a" role="region"><p>Каждый проект считается индивидуально — зависит от объёма, сроков и формата. Напиши в Telegram <a href="https://t.me/Pravaka" target="_blank" rel="noopener" style="color:var(--red-text)">@Pravaka</a> или оставь заявку — пришлём прайс и предложим варианты под бюджет.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие сроки?</button><div class="faq-a" role="region"><p>Экспресс-задачи (баннер, пост, короткий ролик) — от 1 до 3 дней. Стандартные проекты (клип, промо, серия AI-образов) — от 3 до 14 дней. Сложные проекты (полный сценический визуал, пакет контента) — обсуждаем индивидуально. Срок зависит от объёма, формата и текущей загрузки.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие сроки?</button><div class="faq-a" role="region"><p>Экспресс — от 1–3 дней, стандарт — 3–14 дней. Сложные проекты (полный сценический визуал, пакет контента) — обсуждаем индивидуально, в зависимости от объёма и текущей загрузки.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Какие форматы вы делаете?</button><div class="faq-a" role="region"><p>Любые: видео для LED-экранов (4K и выше, Hap, любой fps), клипы, промо-ролики, AI-фото, lipsync-видео, motion-графику, баннеры, афиши, обложки. Финал — строго под спеки площадки: разрешение, кодек, fps, цветовой профиль.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как устроен процесс работы?</button><div class="faq-a" role="region"><p>Бриф → Концепт-карты и мудборды → AI-генерация → Монтаж и грейдинг → Финал под спеки площадки. На каждом этапе — согласование. Обычно весь цикл занимает от 3 до 14 дней в зависимости от объёма.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как устроен процесс работы?</button><div class="faq-a" role="region"><p>Бриф → Концепт и раскадровка → Продакшн → Сдача и правки. На каждом этапе — согласование. Экспресс — от 1–3 дней, стандарт — 3–14 дней.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Делаете ли AI-аватаров под ключ?</button><div class="faq-a" role="region"><p>Да. Создаём полный образ: внешность, стиль, сеттинг. Тренируем LoRA под лицо, настраиваем контент-систему, обучаем работе. На выходе — готовый аватар с возможностью генерить контент самостоятельно или заказывать у нас.</p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Можно ли заказать баннеры, афиши, креативы?</button><div class="faq-a" role="region"><p>Да, для любых ниш: шоу, бизнес, e-com, digital. Ключевые визуалы, афиши концертов, обложки альбомов, баннеры для маркетплейсов, рекламные креативы. От концепта до финальных макетов в нужных форматах.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Арсенал?</button><div class="faq-a" role="region"><p>Арсенал — закрытый раздел с инструментами для самостоятельной работы: ComfyUI-workflows (Animator, X-MODE), курсы, приватное комьюнити, Fansly-связки и верификации. Для тех, кто хочет систему, а не только заказ. <a href="arsenal.html" style="color:var(--red)">Открыть Арсенал →</a></p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Работаете ли с NSFW / OFM?</button><div class="faq-a" role="region"><p>Да, в закрытом формате. Инструменты и связки — в Арсенале (X-MODE, Fansly-связка, верификации). Услуги по NSFW — по запросу. На публичных страницах сайта только SFW-контент.</p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Fansly-связка?</button><div class="faq-a" role="region"><p>Внутренняя система прямого трафика через FYP Fansly — без прогрева инсты и сложных воронок. Быстрый выход на заработок с AI-аватаром. Подробности — в <a href="arsenal.html" style="color:var(--red)">Арсенале</a>.</p></div></div>
-
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Нужен ли мощный компьютер?</button><div class="faq-a" role="region"><p>Для заказа продакшна — нет, всё делаем мы. Для Арсенала (workflows Animator, X-MODE) нужен GPU: RTX 3090+ или облачный сервер (Vast.ai, RunPod). Для курса по Higgsfield — только браузер.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Арсенал?</button><div class="faq-a" role="region"><p>Наши рабочие AI-воркфлоу и обучение. Всё на отдельной странице. <a href="arsenal.html" style="color:var(--red)">Открыть Арсенал →</a></p></div></div>
 
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Как оплатить?</button><div class="faq-a" role="region"><p>Крипто (USDT, BTC, ETH и другие) через Cryptomus. Безопасно, быстро, анонимно. Для кастомных проектов — обсуждаем индивидуально.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Есть ли возврат?</button><div class="faq-a" role="region"><p>Цифровые продукты возврату не подлежат после получения доступа — это стандарт индустрии. Подробности — в <a href="refund.html" style="color:var(--red)">Refund Policy</a>. Если есть вопрос — всегда можно написать.</p></div></div>
-
           <div class="faq-item"><button class="faq-q" aria-expanded="false">Предоставляете ли исходники?</button><div class="faq-a" role="region"><p>По договорённости. Финальные файлы — всегда. Исходники проекта (проектные файлы, сырые материалы, LoRA-модели) — опционально, обсуждается на этапе брифа.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как проходит созвон / бриф?</button><div class="faq-a" role="region"><p>Через Telegram, 15–30 минут. Обсуждаем задачу, показываю релевантные кейсы, предлагаю варианты. После — фиксируем бриф и стартуем. Можно и перепиской, если удобнее.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Как проходит созвон / бриф?</button><div class="faq-a" role="region"><p>Через Telegram, 15 минут. Обсуждаем задачу, показываю релевантные кейсы, предлагаю варианты. После — фиксируем бриф и стартуем. Можно и перепиской, если удобнее.</p></div></div>
 
-          <div class="faq-item"><button class="faq-q" aria-expanded="false">Можно ли заказать индивидуальный проект?</button><div class="faq-a" role="region"><p>Да. Заполни форму ниже или напиши напрямую в Telegram <a href="https://t.me/Pravaka" target="_blank" style="color:var(--red)">@Pravaka</a>. Разберём задачу, предложим решение и озвучим сроки.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Можно ли заказать индивидуальный проект?</button><div class="faq-a" role="region"><p>Да. Заполни форму ниже или напиши напрямую в Telegram <a href="https://t.me/Pravaka" target="_blank" rel="noopener" style="color:var(--red-text)">@Pravaka</a>. Разберём задачу, предложим решение и озвучим сроки.</p></div></div>
         </div>
       </div>
     </section>
 
     <div class="section-line"></div>
 
-    <!-- ========== 08 · INQUIRY ========== -->
+    <!-- ========== 09 · КАЛЬКУЛЯТОР ========== -->
+    <section id="calculator" aria-labelledby="calc-title" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">09 · Бюджет</div>
+          <h2 id="calc-title">Калькулятор проекта</h2>
+        </div>
+        <div class="calc-panel">
+          <div class="calc-controls">
+            <div>
+              <label class="calc-label" for="calc-service">Услуга</label>
+              <div class="calc-select">
+                <select id="calc-service"></select>
+                <span aria-hidden="true"></span>
+                <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 5 5 5-5"/></svg>
+              </div>
+            </div>
+            <fieldset id="calc-options" hidden>
+              <legend class="calc-label">Вариант</legend>
+              <div class="calc-options"></div>
+            </fieldset>
+            <div id="calc-volume">
+              <div class="calc-label-row">
+                <label class="calc-label" for="calc-qty"></label>
+                <span id="calc-rate"></span>
+              </div>
+              <div class="calc-stepper">
+                <button type="button" aria-label="Уменьшить" data-step="-1">−</button>
+                <input type="number" inputmode="numeric" id="calc-qty" required aria-describedby="calc-rate calc-error">
+                <button type="button" aria-label="Увеличить" data-step="1">+</button>
+              </div>
+              <p id="calc-error" role="alert"></p>
+            </div>
+            <p id="calc-trial" hidden></p>
+          </div>
+
+          <div class="calc-summary">
+            <div class="calc-label" id="calc-total-label">Ориентир по стоимости</div>
+            <output id="calc-total" aria-labelledby="calc-total-label" aria-live="polite" aria-atomic="true"></output>
+            <p class="calc-note">Точный расчёт — после брифа. Минимальный заказ — $<span id="calc-minimum">70</span>. <span id="calc-exception" hidden>Пробный шот — исключение.</span></p>
+            <a id="calc-brief" class="btn btn--primary" href="https://t.me/Pravaka" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.7 3.4 2.6 10.8c-1.3.5-1.3 1.2-.2 1.6l4.9 1.5 11.3-7.2c.5-.3.9-.1.5.3l-9.2 8.3-.3 4.7c.5 0 .8-.2 1.1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.9l3.2-15c.3-1.4-.4-1.9-1.3-1.5Z"/></svg>
+              Отправить бриф в Telegram
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+
+    <!-- ========== 10 · INQUIRY ========== -->
     <section id="inquiry">
       <div class="container">
         <div class="inquiry-grid">
           <div class="inquiry-info reveal">
-            <div class="section-label">08 · ЗАЯВКА</div>
+            <div class="section-label">10 · ЗАЯВКА</div>
             <h2>Обсудить проект</h2>
             <p>Расскажи о задаче — мы ответим в течение 24 часов с концепцией и ценой.</p>
             <div class="inquiry-trust">
@@ -348,12 +579,12 @@
                 <option value="AI-аватары">AI-аватары под ключ</option>
                 <option value="Баннеры и визуал">Баннеры / Афиши / Креативы</option>
                 <option value="Lipsync">Lipsync / оживление</option>
-                <option value="Animator V2.1">Animator V2.1 — $100</option>
-                <option value="X-MODE V2.1">X-MODE V2.1 — $100</option>
-                <option value="Private Community">Private Community — $190</option>
-                <option value="Fansly-связка">Fansly-связка — $100</option>
-                <option value="Higgsfield AI Video Course">Higgsfield Course — $50</option>
-                <option value="Consultation">Консультация</option>
+                <option value="360° обход авто и продукта">360° обход авто и продукта</option>
+                <option value="Медиафасады и билборды">Медиафасады и билборды</option>
+                <option value="Игровые трейлеры и промо">Игровые трейлеры и промо</option>
+                <option value="Пробный шот">Пробный шот</option>
+                <option value="Контент-подписка для брендов">Контент-подписка для брендов</option>
+                <option value="Индивидуальный проект">Индивидуальный проект</option>
               </select>
             </label>
             <label>Сообщение<textarea name="message" id="inq-message" rows="4" placeholder="Коротко опиши задачу: формат, площадка, сроки"></textarea></label>
@@ -366,12 +597,19 @@
 
   </main>
 
+  <a class="project-link" id="project-link" href="https://t.me/Pravaka" target="_blank" rel="noopener" aria-label="Обсудить проект в Telegram" title="Обсудить проект в Telegram" hidden>
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+      <path d="M21.7 3.4c-.4-.4-1.1-.3-1.7-.1L2.8 10c-1.6.6-1.6 1.4-.3 1.8l4.4 1.4 10.4-6.6c.5-.3.9-.1.5.3l-8.4 7.6-.3 4.6c.5 0 .8-.2 1.1-.5l2.2-2.2 4.6 3.4c.9.6 1.5.3 1.8-.8L22 4.9c.1-.6 0-1.2-.3-1.5Z"/>
+    </svg>
+    <span>Обсудить проект</span>
+  </a>
+
   <!-- ========== FOOTER ========== -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <img src="logo_primary.svg" alt="DURDOM AI STUDIO" class="footer-logo" style="height:48px;margin-bottom:16px" />
+          <img src="logo_primary.svg" width="96" height="48" alt="DURDOM AI STUDIO" class="footer-logo" style="height:48px;margin-bottom:16px" />
           <p>AI-продакшн студия для артистов, шоу и брендов. Сценический визуал, клипы, промо и AI-образы.</p>
           <div class="footer-contact-info">
             <div>Durdom · +905350475821 · Snumbakaramba@gmail.com</div>
@@ -393,7 +631,7 @@
             </div>
             <span class="payment-partner__badge">ПАРТНЁР <span>→</span></span>
           </a>
-          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
+          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" rel="noopener" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
         </div>
         <div class="footer-socials">
           <a href="https://t.me/Pravaka" target="_blank" rel="noopener" class="social-card">
@@ -425,12 +663,7 @@
   </footer>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button><img src="" alt="" /></div>
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы"><button class="photo-lightbox__close" aria-label="Закрыть">×</button></div>
 
-  <!-- ========== SCRIPTS ========== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="assets.js" defer></script>
-  <script src="script.js" defer></script>
 </body>
 </html>

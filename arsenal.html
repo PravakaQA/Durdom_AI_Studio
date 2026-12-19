@@ -3,16 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Арсенал товаров + OFM — DURDOM AI STUDIO</title>
+  <title>Арсенал — AI-воркфлоу и курсы — DURDOM AI STUDIO</title>
   <meta name="description" content="Арсенал DURDOM AI STUDIO — workflows, курсы, приватное комьюнити и AI-инструменты для креаторов." />
-  <meta property="og:title" content="Арсенал товаров + OFM — DURDOM AI STUDIO" />
+  <meta property="og:title" content="Арсенал — AI-воркфлоу и курсы — DURDOM AI STUDIO" />
   <meta property="og:description" content="Workflows, курсы, закрытый доступ. Инструменты и приватки для тех, кто хочет систему." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="mark.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-latin.woff2" />
+  <script src="assets.js" defer fetchpriority="high"></script>
+  <link rel="stylesheet" href="fonts/site.css" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="script.js" defer></script>
+  <meta property="og:image" content="https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg" />
+  <meta property="og:url" content="https://durdom.work/arsenal.html" />
 </head>
 <body class="page-arsenal">
 
@@ -23,18 +31,18 @@
   <header class="site-nav" id="site-nav">
     <div class="container">
       <a href="index.html" class="nav-logo">
-        <img src="logo_horizontal.svg" alt="DURDOM AI STUDIO" />
+        <img src="logo_horizontal.svg" width="162" height="36" alt="DURDOM AI STUDIO" />
       </a>
       <nav class="nav-links" id="nav-links">
         <a href="index.html">Главная</a>
         <a href="works.html">Работы</a>
         <a href="arsenal.html" class="is-active">Арсенал</a>
-        <a href="index.html#process">Процесс</a>
-        <a href="index.html#faq">FAQ</a>
-        <a href="index.html#inquiry">Контакт</a>
+        <a href="#arsenal-method">Процесс</a>
+        <a href="#arsenal-faq">FAQ</a>
+        <a href="#inquiry">Контакт</a>
       </nav>
-      <a href="index.html#inquiry" class="btn btn--primary nav-cta">Обсудить проект</a>
-      <button class="nav-burger" id="nav-burger" type="button" aria-label="Меню">
+      <a href="#inquiry" class="btn btn--primary nav-cta">Оставить заявку</a>
+      <button class="nav-burger" id="nav-burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Меню">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -44,18 +52,131 @@
     <a href="index.html" data-mobile-nav>Главная</a>
     <a href="works.html" data-mobile-nav>Работы</a>
     <a href="arsenal.html" class="is-active" data-mobile-nav>Арсенал</a>
-    <a href="index.html#process" data-mobile-nav>Процесс</a>
-    <a href="index.html#faq" data-mobile-nav>FAQ</a>
-    <a href="index.html#inquiry" data-mobile-nav>Контакт</a>
-    <a href="index.html#inquiry" class="btn btn--primary" data-mobile-nav>Обсудить проект</a>
+    <a href="#arsenal-method" data-mobile-nav>Процесс</a>
+    <a href="#arsenal-faq" data-mobile-nav>FAQ</a>
+    <a href="#inquiry" data-mobile-nav>Контакт</a>
+    <a href="#inquiry" class="btn btn--primary" data-mobile-nav>Оставить заявку</a>
   </nav>
 
   <main>
 
-    <!-- ========== 05 · AI OFM СИСТЕМА (Task 2) ========== -->
+    <section class="arsenal-hero" aria-labelledby="arsenal-heading">
+      <div class="container">
+        <div class="arsenal-copy">
+          <div class="section-label">01 · Арсенал DURDOM</div>
+          <h1 id="arsenal-heading">Рабочие <span>AI-воркфлоу,</span> <small>на которых мы сами делаем контент.</small></h1>
+          <p class="arsenal-pitch">Без месяцев сборки нод и без сотен сожжённых кредитов.</p>
+          <p>Покупаешь, получаешь доступ навсегда с обновлениями и запускаешь по инструкции в тот же день.</p>
+          <div id="arsenal-stats" hidden><dl class="studio-stats"></dl></div>
+          <a class="btn btn--primary" href="#product-grid">Выбрать инструмент <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="arsenal-art" aria-hidden="true">
+          <canvas width="1100" height="1100" id="workflow-art"></canvas>
+        </div>
+      </div>
+    </section>
+    <div class="section-line"></div>
+
+    <section id="arsenal" aria-labelledby="tools-heading">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">02 · Каталог</div>
+          <h2 id="tools-heading">Инструменты</h2>
+        </div>
+        <div class="product-grid" id="product-grid" tabindex="-1"></div>
+        <a href="https://cryptomus.com" target="_blank" rel="noopener" class="payment-partner payment-partner--full reveal" aria-label="Оплата через Cryptomus — платёжный партнёр">
+          <div class="payment-partner__logo">
+            <svg viewBox="0 0 160 32" class="cryptomus-logo-svg" style="height: 20px; width: auto; fill: currentColor; display: inline-block; vertical-align: middle;">
+              <g fill="#e11d2a">
+                <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
+                <circle cx="16" cy="16" r="4"/>
+              </g>
+              <text x="38" y="21" font-family="var(--font-mono)" font-size="14" font-weight="900" letter-spacing="0.04em" fill="var(--ink)">CRYPTOMUS</text>
+            </svg>
+          </div>
+          <div class="payment-partner__info">
+            <span class="payment-partner__title">Оплата криптовалютой</span>
+            <span class="payment-partner__subtitle">Безопасные платежи через Cryptomus — USDT, BTC, ETH и другие сети</span>
+          </div>
+          <span class="payment-partner__badge">ПАРТНЁР <span>→</span></span>
+        </a>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+    <section class="arsenal-method" id="arsenal-method" aria-label="Как работают инструменты">
+      <div class="container">
+        <div class="section-label">03 · Как это работает</div>
+        <div class="arsenal-pair">
+          <div><h2>Проблема</h2><p>Гайдов тысячи, моделей сотни, и каждая собранная по ютубу связка ломается на третьей ноде. Ты тратишь недели и деньги на GPU, а результат всё ещё выглядит как «нейросеть».</p></div>
+          <div><h2>Решение</h2><p>Готовые воркфлоу, которые мы используем в собственном продакшне. Уже настроены, протестированы и обновляются, когда выходят новые модели.</p></div>
+        </div>
+        <ol class="arsenal-path">
+          <li><span>01</span><strong>Инструмент</strong></li>
+          <li><span>02</span><strong>Контент</strong>фото и видео за вечер</li>
+          <li><span>03</span><strong>Трафик</strong>Reels, TikTok, площадки</li>
+          <li><span>04</span><strong>Монетизация</strong>заказы, подписчики, свои продукты</li>
+        </ol>
+        <table class="arsenal-compare">
+          <caption>Собирать самому vs DURDOM</caption>
+          <thead><tr><td></td><th scope="col">Самому</th><th scope="col">DURDOM</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Время до первого результата</th><td>недели</td><td>в тот же день</td></tr>
+            <tr><th scope="row">Поиск моделей и нод</th><td>сам</td><td>всё уже внутри</td></tr>
+            <tr><th scope="row">Ошибки и вылеты</th><td>разбираешься сам</td><td>инструкция + чат поддержки</td></tr>
+            <tr><th scope="row">Новые модели</th><td>заново собирать</td><td>приходят обновлением</td></tr>
+          </tbody>
+        </table>
+        <div class="arsenal-pair arsenal-fit">
+          <div><h3>Для тебя, если</h3><ul><li>делаешь AI-контент и упёрся в качество</li><li>хочешь стабильное лицо персонажа в фото и видео</li><li>готов разобраться с инструкцией за вечер.</li></ul></div>
+          <div><h3>Не покупай, если</h3><ul><li>ждёшь кнопку «заработать» без работы</li><li>у тебя нет ни своей видеокарты, ни бюджета на облачную от ~$0.3–0.5/час</li><li>не готов следовать инструкции.</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+    <section id="arsenal-plans">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-label">04 · Тарифы</div>
+          <h2>Не хочешь разбираться сам? <span>Сделаем за тебя.</span></h2>
+          <p>Три уровня: от доступа к нашим инструментам до полного ведения AI-персонажа нашей командой.</p>
+        </div>
+        <div class="arsenal-plans">
+          <article class="arsenal-plan">
+            <div>
+              <h3>Приватка</h3>
+              <p class="plan-price">$190</p>
+            </div>
+            <ul><li>Все наши воркфлоу и их обновления</li><li>разборы новых моделей</li><li>закрытый чат с командой</li><li>ответы на вопросы.</li></ul>
+            <button class="btn btn--secondary" type="button" data-product-open="community" aria-haspopup="dialog">Вступить</button>
+          </article>
+          <article class="arsenal-plan arsenal-plan--main">
+            <div>
+              <span class="plan-pick">ЧАЩЕ ВСЕГО</span>
+              <h3>Старт под ключ</h3>
+              <p class="plan-price">$350 разово</p>
+            </div>
+            <ul><li>Создаём AI-персонажа: внешность, характер, обученная модель лица (LoRA)</li><li>оформляем профили</li><li>первые 50 фото + 10 видео</li><li>контент-план на месяц</li><li>инструкция, как вести дальше.</li></ul>
+            <a class="btn btn--primary" href="https://t.me/Pravaka" target="_blank" rel="noopener">Обсудить в Telegram</a>
+          </article>
+          <article class="arsenal-plan">
+            <div>
+              <h3>Ведение</h3>
+              <p class="plan-price">от $500 / мес</p>
+            </div>
+            <ul><li>Всё из «Старта» + контент каждый месяц</li><li>еженедельный созвон</li><li>разбор статистики</li><li>корректировка стратегии.</li></ul>
+            <a class="btn btn--secondary" href="https://t.me/Pravaka" target="_blank" rel="noopener">Обсудить в Telegram</a>
+          </article>
+        </div>
+        <p class="plan-footnote">AI-персонажей ведём открыто, с пометкой AI по правилам площадок. Поэтому аккаунты живут долго и не улетают в бан.</p>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
     <section id="ofm-system">
       <div class="container">
-        <div class="section-head reveal" style="padding-top: 40px;">
+        <div class="section-head reveal">
           <div class="section-label">05 · AI OFM СИСТЕМА</div>
           <h2>DURDOM OFM</h2>
           <p class="ofm-intro">Система AI-аватаров и монетизации. Не один курс, а набор инструментов, гайдов и доступов для AI-контента.</p>
@@ -88,7 +209,7 @@
         </div>
 
         <!-- What's inside block -->
-        <div class="system-inside reveal" style="margin-top: 80px;">
+        <div class="system-inside reveal">
           <h3 style="font-family: var(--font-display); font-size: 24px; text-transform: uppercase; margin-bottom: 32px; text-align: center;">Что внутри системы</h3>
           <div class="system-grid">
             <div class="system-item">
@@ -130,7 +251,7 @@
         </div>
 
         <!-- Who is it for block -->
-        <div class="system-audience reveal" style="margin-top: 80px; margin-bottom: 40px;">
+        <div class="system-audience reveal">
           <h3 style="font-family: var(--font-display); font-size: 24px; text-transform: uppercase; margin-bottom: 32px; text-align: center;">Кому подойдёт</h3>
           <div class="audience-grid">
             <div class="audience-card">
@@ -160,65 +281,97 @@
           </div>
         </div>
 
-      </div>
-    </section>
-
-    <div class="section-line"></div>
-
-    <!-- ========== 06 · АРСЕНАЛ ========== -->
-    <section id="arsenal">
-      <div class="container">
-        <div class="section-head reveal">
-          <div class="section-label">05 · АРСЕНАЛ</div>
-          <h2>Инструменты и приватки</h2>
-          <p>Для тех, кто хочет систему, а не только заказ. Workflows, курсы, закрытый доступ.</p>
+        <div class="ofm-actions">
+          <button type="button" class="btn btn--secondary" data-product-open="verification" aria-haspopup="dialog">Верификации</button>
+          <button type="button" class="btn btn--secondary" data-product-open="consultation" aria-haspopup="dialog">Консультация</button>
         </div>
-        <a href="https://cryptomus.com" target="_blank" rel="noopener" class="payment-partner payment-partner--full reveal" aria-label="Оплата через Cryptomus — платёжный партнёр">
-          <div class="payment-partner__logo">
-            <svg viewBox="0 0 160 32" class="cryptomus-logo-svg" style="height: 20px; width: auto; fill: currentColor; display: inline-block; vertical-align: middle;">
-              <g fill="#e11d2a">
-                <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
-                <circle cx="16" cy="16" r="4"/>
-              </g>
-              <text x="38" y="21" font-family="var(--font-mono)" font-size="14" font-weight="900" letter-spacing="0.04em" fill="var(--ink)">CRYPTOMUS</text>
-            </svg>
-          </div>
-          <div class="payment-partner__info">
-            <span class="payment-partner__title">Оплата криптовалютой</span>
-            <span class="payment-partner__subtitle">Безопасные платежи через Cryptomus — USDT, BTC, ETH и другие сети</span>
-          </div>
-          <span class="payment-partner__badge">ПАРТНЁР <span>→</span></span>
-        </a>
-        <div class="product-grid" id="product-grid"></div>
 
         <!-- Arsenal NSFW portfolio -->
         <div class="arsenal-portfolio reveal">
-          <h3>X-MODE Фото</h3>
+          <h3>X-MODE Фото · 18+</h3>
           <div class="arsenal-media-grid" id="arsenal-media-grid">
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-1.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-2.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-3.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-4.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-5.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
-            <div class="nsfw-card nsfw-blur" data-category="xmode"><img src="xmode-6.jpg" alt="X-MODE" /><div class="nsfw-overlay"><svg class="nsfw-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>NSFW 18+</span></div><b>X-MODE</b></div>
           </div>
         </div>
 
         <!-- Arsenal animator videos -->
-        <div class="arsenal-portfolio reveal" style="margin-top:48px">
-          <h3>Animator Video</h3>
+        <div class="arsenal-portfolio reveal">
+          <h3>Animator Video · 18+</h3>
           <div class="arsenal-media-grid" id="arsenal-video-grid">
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774787/animator-1.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774459/animator-2.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774364/animator-3.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774217/animator-4.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774210/animator-5.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
-            <div class="nsfw-card video-card"><video src="https://res.cloudinary.com/dxrureyha/video/upload/v1779774110/animator-6.mp4.mp4" muted loop playsinline preload="metadata"></video><div class="video-scanline"></div><span class="play-icon">▶</span><b>ANIMATOR</b></div>
           </div>
         </div>
 
         <!-- Dynamic arsenal media from assets.js -->
         <div id="arsenal-dynamic-grid"></div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+
+    <!-- ========== 06 · FAQ АРСЕНАЛА ========== -->
+    <section id="arsenal-faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="section-label">06 · FAQ</div>
+          <h2>Частые вопросы</h2>
+        </div>
+        <div class="faq-list reveal" id="arsenal-faq-list">
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Работаете ли с NSFW / OFM?</button><div class="faq-a" role="region"><p>Да, в закрытом формате. Инструменты и связки — в Арсенале (X-MODE, Fansly-связка, верификации). Услуги по NSFW — по запросу. На публичных страницах сайта только SFW-контент.</p></div></div>
+          <div class="faq-item"><button class="faq-q" aria-expanded="false">Что такое Fansly-связка?</button><div class="faq-a" role="region"><p>Внутренняя система прямого трафика через FYP Fansly — без прогрева инсты и сложных воронок. Быстрый выход на заработок с AI-аватаром.</p></div></div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Какое железо нужно?</button>
+            <div class="faq-a" role="region"><p>Для воркфлоу — видеокарта от 12 ГБ памяти или облачная GPU (инструкция по аренде внутри, от ~$0.3–0.5/час). Для курсов по Higgsfield — только браузер.</p><p>Конкретные требования смотри в разделе «Где запускается» в карточке инструмента. Для Animator и X-MODE они выше.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Когда будет первый результат?</button>
+            <div class="faq-a" role="region"><p>Обычно в день покупки: запуск по инструкции занимает 30–60 минут.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Есть ли обновления?</button>
+            <div class="faq-a" role="region"><p>Да, доступ навсегда. Новые версии приходят в канал продукта.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Можно ли вернуть деньги?</button>
+            <div class="faq-a" role="region"><p>Цифровые товары возврату не подлежат после выдачи доступа (см. <a href="refund.html">Refund Policy</a>). Если что-то не запускается, поможем в чате.</p></div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button" aria-expanded="false">Это легально?</button>
+            <div class="faq-a" role="region"><p>Да. Мы работаем в правилах площадок: AI-контент помечается как AI, реальных людей не используем.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-line"></div>
+    <section id="inquiry">
+      <div class="container inquiry-grid">
+        <div class="inquiry-info">
+          <div class="section-label">07 · Заявка</div>
+          <h2>Подобрать инструмент</h2>
+          <p>Расскажи, какой контент хочешь делать и что уже пробовал. Поможем выбрать инструмент или тариф.</p>
+          <a class="btn btn--secondary" href="https://t.me/Pravaka" target="_blank" rel="noopener">Обсудить в Telegram</a>
+        </div>
+        <form class="lead-form" id="inquiry-form">
+          <label>Имя<input name="name" id="inq-name" placeholder="Как к тебе обращаться?" autocomplete="name" required /></label>
+          <label>Telegram / контакт<input name="telegram" id="inq-telegram" placeholder="@username или другой контакт" required /></label>
+          <label>Что интересно?
+            <select name="product" id="inq-product" required>
+              <option value="">Выбери инструмент или тариф</option>
+              <optgroup id="arsenal-options" label="Инструменты"></optgroup>
+              <optgroup label="Тарифы">
+                <option>Приватка</option>
+                <option>Старт под ключ</option>
+                <option>Ведение</option>
+              </optgroup>
+              <optgroup label="Услуги Арсенала">
+                <option>Верификации</option>
+                <option>Консультация</option>
+              </optgroup>
+            </select>
+          </label>
+          <label>Сообщение<textarea name="message" id="inq-message" rows="4" placeholder="Опиши задачу или задай вопрос"></textarea></label>
+          <button class="btn btn--primary btn--full" id="inquiry-submit" type="submit"><span id="submit-text">Отправить заявку</span></button>
+          <div id="form-status" class="form-status" role="status"></div>
+        </form>
       </div>
     </section>
 
@@ -229,7 +382,7 @@
     <div class="container">
       <div class="footer-top">
         <div class="footer-brand">
-          <img src="logo_primary.svg" alt="DURDOM AI STUDIO" class="footer-logo" style="height:48px;margin-bottom:16px" />
+          <img src="logo_primary.svg" width="96" height="48" alt="DURDOM AI STUDIO" class="footer-logo" style="height:48px;margin-bottom:16px" />
           <p>AI-продакшн студия для артистов, шоу и брендов. Сценический визуал, клипы, промо и AI-образы.</p>
           <div class="footer-contact-info">
             <div>Durdom · +905350475821 · Snumbakaramba@gmail.com</div>
@@ -251,7 +404,7 @@
             </div>
             <span class="payment-partner__badge">ПАРТНЁР <span>→</span></span>
           </a>
-          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
+          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" rel="noopener" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
         </div>
         <div class="footer-socials">
           <a href="https://t.me/Pravaka" target="_blank" rel="noopener" class="social-card">
@@ -287,43 +440,50 @@
   <div class="modal" id="product-modal" aria-hidden="true">
     <div class="modal__overlay" data-modal-close></div>
     <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+      <div class="modal__bar" data-label="Арсенал">
+        <button class="modal__close" type="button" data-modal-close aria-label="Закрыть">×</button>
+      </div>
       <div class="modal__media">
-        <div class="modal__cover" id="modal-cover"><img id="modal-cover-img" class="modal__cover-img" src="" alt="" /><span id="modal-cover-label">DURDOM</span></div>
+        <div class="modal__cover" id="modal-cover"><span id="modal-cover-label">DURDOM</span></div>
       </div>
       <div class="modal__content">
         <div class="modal__crumb">Арсенал / <span id="modal-category">Workflow</span></div>
         <h2 id="modal-title"></h2>
         <div class="modal__price"><strong id="modal-price"></strong><s id="modal-old-price"></s><em id="modal-discount">Акция активна</em></div>
-        <div class="modal__section"><span>Описание</span><p id="modal-description"></p></div>
+        <div class="modal__section"><span>Описание</span><p id="modal-description"></p><p class="pack-note" id="modal-note" hidden></p></div>
+        <div class="modal__section" role="group" id="modal-workflow" aria-labelledby="workflow-title" hidden>
+          <span id="workflow-title">Как работает</span>
+          <ol class="workflow-steps">
+            <li>Загружаешь фото</li>
+            <li>воркфлоу собирает движение и детали</li>
+            <li>получаешь готовый результат</li>
+          </ol>
+        </div>
         <div class="modal__section"><span>Что внутри</span><ul class="modal__features" id="modal-features"></ul></div>
         <div class="modal__section" id="modal-runs-section"><span>Где запускается</span><p id="modal-runs"></p></div>
         <div class="modal__section" id="modal-for-section"><span>Для кого</span><p id="modal-for"></p></div>
         <div class="modal__section" id="modal-access-section"><span>Доступ</span><p id="modal-access"></p></div>
         <div class="modal__section"><span>Технические данные</span><div class="modal__tags" id="modal-tags"></div></div>
-        <button class="btn btn--primary btn--full" id="modal-buy">Купить / Получить доступ <span>→</span></button>
-        <div class="trust-badge" id="modal-trust-badge">
-          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <g fill="#e11d2a">
-              <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
-              <circle cx="16" cy="16" r="4"/>
-            </g>
-          </svg>
-          <span>Защищено Cryptomus</span>
+        <a id="modal-notify" class="btn btn--primary btn--full" target="_blank" rel="noopener" hidden>Скоро · Узнать первым <span aria-hidden="true">→</span></a>
+        <div id="modal-order">
+          <button class="btn btn--primary btn--full" id="modal-buy">Купить / Получить доступ <span>→</span></button>
+          <div class="trust-badge" id="modal-trust-badge">
+            <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <g fill="#e11d2a">
+                <path d="M16 2a14 14 0 100 28 14 14 0 000-28zm0 22a8 8 0 110-16 8 8 0 010 16z"/>
+                <circle cx="16" cy="16" r="4"/>
+              </g>
+            </svg>
+            <span>Защищено Cryptomus</span>
+          </div>
+          <div class="pricing-footnote-sec">Оплата криптовалютой через Cryptomus. Доступ выдаётся вручную в Telegram после оплаты.</div>
         </div>
-        <div class="pricing-footnote-sec">Оплата криптовалютой через Cryptomus. Доступ выдаётся вручную в Telegram после оплаты.</div>
       </div>
     </div>
   </div>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button><img src="" alt="" /></div>
-
-  <!-- ========== SCRIPTS ========== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
-  <script src="assets.js" defer></script>
-  <script src="script.js" defer></script>
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы"><button class="photo-lightbox__close" aria-label="Закрыть">×</button></div>
 
 </body>
 </html>

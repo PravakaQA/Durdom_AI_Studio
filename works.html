@@ -9,10 +9,16 @@
   <meta property="og:description" content="Портфолио AI-продакшна: клипы, промо, AI-образы и сценический визуал." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="mark.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/inter-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/jetbrainsmono-latin.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-cyrillic.woff2" />
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="fonts/unbounded-latin.woff2" />
+  <link rel="stylesheet" href="fonts/site.css" />
   <link rel="stylesheet" href="styles.css" />
+  <meta property="og:image" content="https://res.cloudinary.com/dxrureyha/video/upload/so_3,w_1440,q_auto/v1784269945/IMG_8949_oefkrw.jpg" />
+  <meta property="og:url" content="https://durdom.work/works.html" />
 </head>
 <body class="page-works">
 
@@ -34,7 +40,7 @@
         <a href="index.html#inquiry" data-nav>Контакт</a>
       </nav>
       <a href="index.html#inquiry" class="btn btn--primary nav-cta">Обсудить проект</a>
-      <button class="nav-burger" id="nav-burger" type="button" aria-label="Меню">
+      <button class="nav-burger" id="nav-burger" type="button" aria-controls="mobile-menu" aria-expanded="false" aria-label="Меню">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -52,36 +58,44 @@
 
   <main>
 
-    <!-- ========== 03 · РАБОТЫ ========== -->
+    <!-- ========== 01 · РАБОТЫ ========== -->
     <section id="works">
       <div class="container">
         <div class="section-head reveal">
-          <div class="section-label">03 · РАБОТЫ</div>
-          <h2>Портфолио</h2>
+          <div class="section-label">01 · РАБОТЫ</div>
+          <h1>Портфолио</h1>
           <p>Кейсы, клипы, промо и AI-образы. Только SFW-контент.</p>
+        </div>
+
+        <div class="showreel-tabs" role="group" aria-label="Категории работ" id="works-tabs" style="display:none">
+          <button class="showreel-tab is-active" type="button" data-filter="all">Все</button>
+          <button class="showreel-tab" type="button" data-filter="Авто">Авто</button>
+          <button class="showreel-tab" type="button" data-filter="Продукт">Продукт</button>
+          <button class="showreel-tab" type="button" data-filter="Фэшн">Фэшн</button>
+          <button class="showreel-tab" type="button" data-filter="Игры">Игры</button>
+          <button class="showreel-tab" type="button" data-filter="Фасады">Фасады</button>
+          <button class="showreel-tab" type="button" data-filter="Кино">Кино</button>
         </div>
 
         <div class="showreel-grid" id="works-full-grid">
           <!-- JS populates from DURDOM_ASSETS.works -->
           <div class="showreel-placeholder reveal">
-            <div class="section-label">COMING SOON</div>
-            <p>Портфолио пополняется</p>
-            <a href="index.html#inquiry" class="btn btn--secondary" style="margin-top:24px">Обсудить проект</a>
+            <div class="section-label">СКОРО</div>
+            <p>Кейсы обновляются</p>
+            <a href="index.html#inquiry" class="btn btn--secondary">Обсудить проект</a>
           </div>
         </div>
 
         <!-- Task 4: Google Drive portfolio links -->
-        <div class="drive-cards-grid reveal" style="margin-top: 60px;">
+        <div class="drive-cards-grid reveal">
           <a href="https://drive.google.com/drive/u/0/folders/1uKZxNZy6cyhTm8up0E-hTRHEQsz2lCz-" target="_blank" rel="noopener" class="drive-card" id="drive-photo">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#1a0808)">
-              <span class="drive-card__icon">📸</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ФОТО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
           </a>
           <a href="https://drive.google.com/drive/u/0/folders/1bvKDHB0F9IIdoLWJG09wsCSOWmcuOzgq" target="_blank" rel="noopener" class="drive-card" id="drive-video">
-            <div class="drive-card__preview" style="background:linear-gradient(135deg,#16161a,#0a0515)">
-              <span class="drive-card__icon">🎬</span>
+            <div class="drive-card__preview">
               <span class="drive-card__title">ВИДЕО</span>
             </div>
             <div class="drive-card__label">Смотреть архив в Google Drive <span class="drive-card__arrow">→</span></div>
@@ -119,7 +133,7 @@
             </div>
             <span class="payment-partner__badge">ПАРТНЁР <span>→</span></span>
           </a>
-          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
+          <a href="DURDOM_AI_STUDIO_onepager.pdf" target="_blank" rel="noopener" class="btn btn--secondary" style="margin-top:20px;font-size:13px;padding:10px 20px">📄 Скачать презентацию</a>
         </div>
         <div class="footer-socials">
           <a href="https://t.me/Pravaka" target="_blank" rel="noopener" class="social-card">
@@ -151,11 +165,9 @@
   </footer>
 
   <!-- ========== LIGHTBOX ========== -->
-  <div class="photo-lightbox" id="photo-lightbox"><button class="photo-lightbox__close" aria-label="Close">×</button><img src="" alt="" /></div>
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр работы"><button class="photo-lightbox__close" aria-label="Закрыть">×</button></div>
 
   <!-- ========== SCRIPTS ========== -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="assets.js" defer></script>
   <script src="script.js" defer></script>
 
