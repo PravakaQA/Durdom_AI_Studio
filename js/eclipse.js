@@ -28,7 +28,7 @@ ${D.parts.map(([t,x])=>`<div class="cap"><h2 class="gold">${t}</h2><p>${x}</p></
    const S=g.r/.2022,end=1-smooth(.9,1,m);sky.style.width=sky.style.height=S+'px';sky.style.transform=`translate(${g.x-S/2}px,${g.y-S/2}px) scale(${1+m*.35})`;sky.style.opacity=smooth(.3,.66,a)*mix(1,.5,smooth(.05,.3,m))*end;
    veil.style.opacity=Math.max(1-smooth(.35,.9,a),smooth(.88,.985,m));const on=smooth(.66,1,a);hc.style.opacity=on;hc.style.visibility=on>.01?'visible':'hidden';hc.style.transform=on<1?`translateY(${(1-on)*5}vh) scale(${mix(1.08,1,on)})`:'none';
    // карточка шоурила и кнопка приходят, когда затмение уже встало
-   const c=smooth(.55,.85,a),o=1-smooth(.03,.09,m);T.dataset.on=c>.5?1:'';T.style.setProperty('--c',c);T.style.opacity=o;T.style.visibility=o>.01?'visible':'hidden';if(c>.3&&o>.1){if(cv.paused)cv.play().catch(()=>{})}else cv.pause();
+   const c=smooth(.55,.85,a),o=1-smooth(.03,.09,m);T.dataset.on=c>.5?1:'';T.style.setProperty('--c',c);T.style.opacity=o;T.style.visibility=o>.01?'visible':'hidden';if(c>.3&&o>.1)Vid.ask(cv);else Vid.drop(cv);
    const Q=.2,f=m<Q?m/Q*47:47+(m-Q)/(1-Q)*84.999;s.goal=clamp(f,0,131);const n=(f-47)/12,i=Math.round(n);let cur=-1;
    caps.forEach((e,j)=>{const d=n-(j+1);let q=smooth(-.42,-.12,d)*(j===6?1-smooth(B+A-.02,B+A+.04,t):1-smooth(.12,.42,d));if(q>.5)cur=j;e.style.opacity=q;e.style.visibility=q>.01?'visible':'hidden';e.style.setProperty('--y',(1-q)*18+'px')});if(cur!==last){if(cur>=0)Snd.hit('steel',.6);last=cur}});
   // влёт в прорезь и выход в зал

@@ -67,7 +67,7 @@ class HallGL extends Warp{
     p.S.forEach((b,n)=>slice(()=>{if(!bad()){g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,t);g.texSubImage2D(g.TEXTURE_2D,0,0,n*p.rows,g.RGBA,g.UNSIGNED_BYTE,b)}b.close()}));
     slice(()=>{if(!bad()){if(mip){g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,t);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR)}this.pic[k]=t;kick()}done()})})}catch(e){console.warn(u,e)}};
   await Promise.all([im('S','media/kv-0.webp',1),im('F','media/hall-light.webp'),im('K','media/hall-mask.webp')]);
-  await calmly();if(this.dead)return;await this.bones();await calmly();if(this.dead)return;this.film();await calmly();this.empty()}
+  await calmly();if(this.dead)return;await this.bones();this.empty();await calmly(15000,()=>this.pf>10);if(!this.dead)this.film()}
  // тот же зал без рыцаря: фон, который открывается за рукой
  async empty(){const hw=await canClip('plate');if(!hw||this.dead)return;const W=this,sq={dir:'plate',n:CLIP.plate.n,cur:0,last:0,get gl(){return W.dead?null:W},noClip(){W.pl=null}},L=new Clip(sq,this,hw);L.cap=small()?6:10;for(let j=0;j<L.C.p.length&&!this.dead;j++)for(let k=0;k<3;k++)try{await L.load(j);break}catch{}if(!this.dead){this.pl=L;kick()}}
  // рыцарь на экране: видео одним куском, дальше туда и обратно без склеек. Второй такой же ролик ждёт на начале петли
@@ -94,7 +94,7 @@ class HallGL extends Warp{
   g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.uniform1f(o.mesh,1);g.uniform1f(o.sh,0);g.uniform1f(o.fall,1);g.drawElements(g.TRIANGLES,SKEL.nt*3,g.UNSIGNED_SHORT,0);g.disable(g.DEPTH_TEST);
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(va);g.viewport(...vp);if(bl)g.enable(g.BLEND);g.useProgram(this.P)}
  async stills(put,im){Pack.flow('knight').then(f=>put('N',f)).catch(()=>{});for(const[k,n]of[['L','left'],['C','front'],['R','right'],['U','up'],['D','down']])await im(k,`media/kn-${n}.webp`,1)}
- draw(a){const a0=a,g=this.g,v=this.v,s=this.st,X=this.pic;g.useProgram(this.P);if(!s||!this.ok)return super.draw(a);const f=a.i+(a.B?a.t:0),i=Math.min(HN-1,a.i),j=Math.min(HN-1,i+1),u=f-i;
+ draw(a){const a0=a,g=this.g,v=this.v,s=this.st,X=this.pic;g.useProgram(this.P);if(!s||!this.ok)return super.draw(a);const f=a.i+(a.B?a.t:0),i=(this.pf??=f,Math.min(HN-1,a.i)),j=Math.min(HN-1,i+1),u=f-i;
   const C=HALLCAM_AT(f),Kf=.5*Math.hypot(C[0],C[1],C[2]),pr=(x,y,z)=>{const q=[0,1,3].map(r=>C[r*4]*x+C[r*4+1]*y+C[r*4+2]*z+C[r*4+3]);return[q[0]/q[2]*.5+.5,.5-q[1]/q[2]*.5,1/q[2]]};
   const bind=(k,t)=>{g.activeTexture(g.TEXTURE0+k);g.bindTexture(g.TEXTURE_2D,t||null)};
   const fx=X.F&&X.K?s.on:0;bind(4,X.F);bind(5,X.K);bind(6,X.N);g.uniform1f(v.on,fx);g.uniform2f(v.cell,9,8);g.uniform2f(v.ka,i%9,i/9|0);g.uniform2f(v.kb,j%9,j/9|0);

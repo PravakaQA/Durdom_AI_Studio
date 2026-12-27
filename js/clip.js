@@ -25,5 +25,7 @@ class Clip{
  get full(){return !this.hold||this.hold.every(i=>this.tx.has(i))}
  shrink(f){const g=this.W.g,[w,h]=this.fit,mk=()=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);this.W.params();return t};g.activeTexture(g.TEXTURE3);if(!this.big)this.big=mk();g.bindTexture(g.TEXTURE_2D,this.big);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,f);const t=mk();g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,w,h);
   const F=this.fb??=[g.createFramebuffer(),g.createFramebuffer()];g.bindFramebuffer(g.READ_FRAMEBUFFER,F[0]);g.framebufferTexture2D(g.READ_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,this.big,0);g.bindFramebuffer(g.DRAW_FRAMEBUFFER,F[1]);g.framebufferTexture2D(g.DRAW_FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.blitFramebuffer(0,0,this.C.w,this.C.h,0,0,w,h,g.COLOR_BUFFER_BIT,g.LINEAR);g.bindFramebuffer(g.FRAMEBUFFER,null);return t}
- rest(){const g=this.W.g;try{this.dec?.close()}catch{}this.dec=null;this.wait.clear();for(const t of[...this.tx.values(),...this.free])g.deleteTexture(t);this.tx.clear();this.free=[];if(this.big){g.deleteTexture(this.big);this.big=null}}
+ // память отдаём в паузе прокрутки и по кускам: закрыть декодер и стереть два десятка кадров разом стоит полсекунды
+ rest(){const g=this.W.g,d=this.dec,T=[...this.tx.values(),...this.free];if(this.big)T.push(this.big);this.big=this.dec=null;this.wait.clear();this.tx.clear();this.free=[];
+  calmly(9000).then(()=>{if(d)slice(()=>{try{d.close()}catch{}});for(let i=0;i<T.length;i+=2)slice(()=>{if(!g.isContextLost())for(const t of T.slice(i,i+2))g.deleteTexture(t)})})}
 }

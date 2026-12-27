@@ -26,10 +26,11 @@ void main(){float i=float(gl_VertexID),s=.5+h(i+3.),y=fract(h(i)-tm*.022*s-sc*.0
  const EF='#version 300 es\nprecision mediump float;in float a;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float k=exp(-d*d*5.)*a;o=vec4(vec3(1.,.42,.16)*k,0);}';
  const mk=(v,f)=>{const P=g.createProgram();for(const[k,x]of[[g.VERTEX_SHADER,v],[g.FRAGMENT_SHADER,f]]){const s=g.createShader(k);g.shaderSource(s,x);g.compileShader(s);if(!g.getShaderParameter(s,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(s));g.attachShader(P,s)}g.linkProgram(P);const u={};for(let i=0;i<g.getProgramParameter(P,g.ACTIVE_UNIFORMS);i++){const n=g.getActiveUniform(P,i).name;u[n]=g.getUniformLocation(P,n)}return{P,u}};
  let A,B,ready=false,on=0,tm=0,W=0,H=0,k=1,px=.72,py=.4,tx=.72,ty=.4,last=0,touch=matchMedia('(hover: none)').matches,dead=false,sw=.2;
- const im=new Image;im.src='media/wall.webp';
- const init=()=>{A=mk(V,F);B=mk(EV,EF);g.bindVertexArray(g.createVertexArray());const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_COLORSPACE_CONVERSION_WEBGL,g.NONE);g.texImage2D(g.TEXTURE_2D,0,g.RGB8,g.RGB,g.UNSIGNED_BYTE,im);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);g.blendFunc(g.ONE,g.ONE);ready=true;W=0;kick()};
- im.decode().then(init).catch(e=>console.warn(e));
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',init);
+ let bits=null;const load=async()=>{const r=await fetch('media/wall.webp');if(!r.ok)throw r.status;return bits=await Pack.strips(await r.blob(),240,true)};
+ const init=()=>{A=mk(V,F);B=mk(EV,EF);g.bindVertexArray(g.createVertexArray());const t=g.createTexture(),p=bits;bits=null;g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1+Math.floor(Math.log2(Math.max(p.w,p.h))),g.RGB8,p.w,p.h);
+  p.S.forEach((b,n)=>slice(()=>{if(!dead)g.texSubImage2D(g.TEXTURE_2D,0,0,n*p.rows,g.RGB,g.UNSIGNED_BYTE,b);b.close()}));slice(()=>{if(dead)return;g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.REPEAT);g.blendFunc(g.ONE,g.ONE);ready=true;W=0;kick()})};
+ load().then(init).catch(e=>console.warn(e));
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false});cv.addEventListener('webglcontextrestored',()=>load().then(init).catch(()=>{}));
  const mv=e=>{if(e.pointerType==='mouse'){touch=false;tx=e.clientX/innerHeight;ty=e.clientY/innerHeight;kick()}};addEventListener('pointermove',mv,{passive:true});
  return{resize(){W=0},
   // рисуем 30 раз в секунду в покое и на каждый такт во время прокрутки
