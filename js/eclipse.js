@@ -22,7 +22,7 @@ ${D.parts.map(([t,x])=>`<div class="cap"><h2 class="gold">${t}</h2><p>${x}</p></
   const pinE=$('.pin',sec);let gv=0,gh=0;const geo=()=>{if(gv!==Lay.v){gv=Lay.v;gh=pinE.clientHeight}const w=innerWidth,h=gh,p=w<h;return p?{w,h,x:w*.5,y:h*.36,r:w*.42}:{w,h,x:w*.585,y:h*.49,r:h*.325}};
   scene('#helm',s,P=>{const t=P*(H-1),g=geo(),a=clamp(t/A),k=smooth(0,.62,a),m=clamp((t-A)/B);
    // круг ролика сжимается до размера луны
-   const R0=Math.hypot(Math.max(g.x,g.w-g.x),Math.max(g.y,g.h-g.y))+4,R=mix(R0,g.r,1-Math.pow(1-k,2.2));disc.style.clipPath=a<=0?'none':`circle(${R}px at ${g.x}px ${g.y}px)`;
+   const R0=Math.hypot(Math.max(g.x,g.w-g.x),Math.max(g.y,g.h-g.y))+4,R=mix(R0,g.r,1-Math.pow(1-k,2.2));disc.style.clipPath=`circle(${R}px at ${g.x}px ${g.y}px)`;
    const X=g.w/2+(g.x-g.w/2)*k,Y=g.h/2+(g.y-g.h/2)*k,z=Math.max(mix(1,g.w<g.h?.78:.72,k),2*Math.max((X-Math.max(0,g.x-R))/g.w,(Math.min(g.w,g.x+R)-X)/g.w,(Y-Math.max(0,g.y-R))/g.h,(Math.min(g.h,g.y+R)-Y)/g.h)+.004);v.style.transform=`translate(${(g.x-g.w/2)*k}px,${(g.y-g.h/2)*k}px) scale(${z})`;
    const off=1-smooth(.6,.86,a);disc.style.opacity=off;disc.style.visibility=off>.01?'visible':'hidden';if(off>.02&&P<.5){if(v.paused&&!document.hidden)v.play().catch(()=>{})}else v.pause();
    const S=g.r/.2022,end=1-smooth(.9,1,m);sky.style.width=sky.style.height=S+'px';sky.style.transform=`translate(${g.x-S/2}px,${g.y-S/2}px) scale(${1+m*.35})`;sky.style.opacity=smooth(.3,.66,a)*mix(1,.5,smooth(.05,.3,m))*end;
