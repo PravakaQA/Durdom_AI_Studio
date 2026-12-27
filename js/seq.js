@@ -78,9 +78,10 @@ const calmly=(max=3000,need)=>new Promise(r=>{const t=performance.now(),w=()=>!m
 function idle(f){later.push(f);if(!lt){const w=window.requestIdleCallback||(g=>setTimeout(g,60)),run=()=>{if(moving()){lt=setTimeout(()=>{lt=w(run)},120);return}later.shift()?.();lt=later.length?setTimeout(()=>{lt=w(run)},30):0};lt=w(run)}}
 // Крупные картинки уходят в видеокарту полосами, одна полоса за такт
 const slices=[];let st0=0;function slice(f){slices.push(f);if(!st0){const run=()=>{slices.shift()?.();st0=slices.length?requestAnimationFrame(run):0};st0=requestAnimationFrame(run)}}
-// Ролики стартуют по одному. Пока страница летит, на месте ролика стоит его первый кадр
-const Vid={q:[],n:0,at:0,ask(v,src){if(this.q.some(x=>x.v===v)||!v.paused&&v.src)return;this.q.push({v,src});this.pump()},drop(v){this.q=this.q.filter(x=>x.v!==v);if(!v.paused)v.pause()},
- pump(){if(this.tm)return;const step=()=>{this.tm=0;this.q=this.q.filter(x=>x.v.isConnected);if(!this.q.length)return;const now=performance.now();if(!document.hidden&&now>=this.at){if(!fast()){const{v,src}=this.q.shift();this.at=now+1200;const free=()=>{this.at=Math.min(this.at,performance.now()+(moving()?450:60))};v.addEventListener('playing',free,{once:true});if(!v.src)v.src=src;v.play().catch(free)}}if(this.q.length)this.tm=setTimeout(step,60)};this.tm=setTimeout(step,30)}};
+// Ролики стартуют по одному и когда страница остановилась: включение видеодекодера само по себе держит видеокарту до трети секунды.
+// Пока страница летит, на месте ролика стоит его первый кадр
+const Vid={q:[],n:0,at:0,ask(v,src){if(this.q.some(x=>x.v===v)||!v.paused&&v.src)return;this.q.push({v,src,t:performance.now()});this.pump()},drop(v){this.q=this.q.filter(x=>x.v!==v);if(!v.paused)v.pause()},
+ pump(){if(this.tm)return;const step=()=>{this.tm=0;this.q=this.q.filter(x=>x.v.isConnected);if(!this.q.length)return;const now=performance.now();if(!document.hidden&&now>=this.at){const x=this.q[0],rest=now-moveAt;if(rest>240||!fast()&&now-x.t>1500){const{v,src}=x;this.q.shift();this.at=now+1200;const free=()=>{this.at=Math.min(this.at,performance.now()+(moving()?450:60))};v.addEventListener('playing',free,{once:true});if(!v.src)v.src=src;v.play().catch(free)}}if(this.q.length)this.tm=setTimeout(step,60)};this.tm=setTimeout(step,30)}};
 function kick(){if(!raf){prev=performance.now();raf=requestAnimationFrame(loop)}}
 function loop(t){const dt=clamp((t-prev)/1000,.001,.05);prev=t;let go=false;for(const f of forever)try{go=f(dt,t)||go}catch(e){console.error(e.stack)}for(const f of live)try{go=f(dt,t)||go}catch(e){console.error(e.stack)}raf=go?requestAnimationFrame(loop):0}
 // Колесо мыши: страница едет мягко и в одном такте со сценами. Тачпад и телефон не трогаем, там инерция своя

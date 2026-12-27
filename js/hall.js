@@ -71,10 +71,12 @@ class HallGL extends Warp{
  // тот же зал без рыцаря: фон, который открывается за рукой
  async empty(){const hw=await canClip('plate');if(!hw||this.dead)return;const W=this,sq={dir:'plate',n:CLIP.plate.n,cur:0,last:0,get gl(){return W.dead?null:W},noClip(){W.pl=null}},L=new Clip(sq,this,hw);L.cap=small()?6:10;for(let j=0;j<L.C.p.length&&!this.dead;j++)for(let k=0;k<3;k++)try{await L.load(j);break}catch{}if(!this.dead){this.pl=L;kick()}}
  // рыцарь на экране: видео одним куском, дальше туда и обратно без склеек. Второй такой же ролик ждёт на начале петли
- film(){const u=`media/kv${small()?'-s':''}.mp4`,mk=()=>{const e=document.createElement('video');e.muted=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('muted','');e.preload='auto';e.src=u;return e};const a=mk(),b=mk();this.vid={v:[a,b],k:0,tx:null,at:-1,on:false};
-  b.addEventListener('loadedmetadata',()=>b.currentTime=KV.t0,{once:true});a.onerror=()=>{this.vid=null}}
+ film(){const u=`media/kv${small()?'-s':''}.mp4`,mk=()=>{const e=document.createElement('video');e.muted=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('muted','');e.preload='auto';e.src=u;return e};const a=mk();this.vid={v:[a],k:0,tx:null,at:-1,on:false};a.onerror=()=>{this.vid=null};
+  // второй нужен только тому, кто остался у экрана
+  this.twin=()=>{this.twin=null;const b=mk();b.addEventListener('loadedmetadata',()=>b.currentTime=KV.t0,{once:true});this.vid.v.push(b)}}
  filmStep(run){const V=this.vid,g=this.g;let e=V.v[V.k];if(run&&!V.on){V.on=true;e.play().catch(()=>{V.on=false})}else if(!run&&V.on){V.on=false;for(const x of V.v)x.pause()}
-  if(V.on&&(e.ended||e.currentTime>KV.end)){const n=V.v[1-V.k];if(n.readyState>1){n.play().catch(()=>{});e.pause();e.currentTime=KV.t0;V.k^=1;e=n}}
+  if(V.on&&this.twin&&(e.currentTime>9||e.currentTime>3&&!moving()))this.twin();
+  if(V.on&&(e.ended||e.currentTime>KV.end)){const n=V.v[1-V.k];if(n?.readyState>1){n.play().catch(()=>{});e.pause();e.currentTime=KV.t0;V.k^=1;e=n}}
   if(e.readyState>1&&!e.seeking&&(e.currentTime!==V.at||!V.tx)){V.at=e.currentTime;g.activeTexture(g.TEXTURE3);if(!V.tx){V.tx=g.createTexture();g.bindTexture(g.TEXTURE_2D,V.tx);this.params()}else g.bindTexture(g.TEXTURE_2D,V.tx);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,e)}
   // на телефоне кадр едет за лицом
   const x=V.at*KV.f,i=Math.min(KV.pan.length-1,Math.max(0,x|0)),j=Math.min(KV.pan.length-1,i+1);V.pan=innerWidth<innerHeight?mix(KV.pan[i],KV.pan[j],x-i):0;return V.tx}
@@ -106,7 +108,7 @@ class HallGL extends Warp{
   g.uniform1f(v.tm,s.tm);g.uniform1f(v.bolt,s.bolt);g.uniform1f(v.candle,s.candle);g.uniform1f(v.breath,s.breath);
   // какой ракурс рыцаря показать: u от -2 (профиль) до 1 (вправо), v вверх и вниз
   // отъехали в начало зала: ролик тихо возвращается на первый кадр
-  const V=this.vid;if(V&&f<1.5&&!s.show&&V.at>0){this.filmStep(false);V.k=0;V.v[0].currentTime=0;V.v[1].currentTime=KV.t0;V.at=-1;if(V.tx){g.deleteTexture(V.tx);V.tx=null}}
+  const V=this.vid;if(V&&f<1.5&&!s.show&&V.at>0){this.filmStep(false);V.k=0;V.v[0].currentTime=0;if(V.v[1])V.v[1].currentTime=KV.t0;V.at=-1;if(V.tx){g.deleteTexture(V.tx);V.tx=null}}
   const t=(V&&f>30?this.filmStep(s.show):V?(V.on&&this.filmStep(false),V.tx):null)||X.S;const pan=innerWidth<innerHeight?(V&&V.tx?V.pan||0:KV.pan[0]):0;
   g.uniform1f(v.vid,1);g.uniform1f(v.scr,t?1:0);g.uniform1f(v.pan,pan*smooth(2,24,f));bind(7,t);bind(8,null);bind(9,null);g.uniform2f(v.wy,0,0);g.uniform2f(v.look,0,0);super.draw(a0)}
 }
