@@ -16,12 +16,12 @@ export default async function handler(req, res) {
     }
 
     // Verify signature
-    const json = JSON.stringify(data);
-    const base64 = Buffer.from(json, 'utf8').toString('base64');
-    const expected = crypto.createHash('md5').update(base64 + paymentApiKey).digest('hex');
+    // Cryptomus считает подпись в PHP: там «/» экранируется, в JS нет. Принимаем обе записи
+    const raw = JSON.stringify(data);
+    const md5 = (t) => crypto.createHash('md5').update(Buffer.from(t, 'utf8').toString('base64') + paymentApiKey).digest('hex');
 
-    if (sign !== expected) {
-      console.error('[Webhook] Invalid signature. Expected:', expected, 'Received:', sign);
+    if (sign !== md5(raw) && sign !== md5(raw.replace(/\//g, '\\/'))) {
+      console.error('[Webhook] Invalid signature.');
       return res.status(403).json({ ok: false, message: 'Invalid signature.' });
     }
 

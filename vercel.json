@@ -1,0 +1,26 @@
+{
+ "cleanUrls": false,
+ "redirects": [
+  {
+   "source": "/works.html",
+   "destination": "/#works",
+   "permanent": false
+  },
+  {
+   "source": "/arsenal.html",
+   "destination": "/#arsenal",
+   "permanent": false
+  }
+ ],
+ "headers": [
+  {
+   "source": "/(media|clip|frames|flow)/(.*)",
+   "headers": [
+    {
+     "key": "Cache-Control",
+     "value": "public, max-age=604800"
+    }
+   ]
+  }
+ ]
+}

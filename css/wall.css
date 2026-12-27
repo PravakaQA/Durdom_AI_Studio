@@ -1,0 +1,58 @@
+/* Каменный фон и посадка на него */
+html{background:#070709}body{background:none}
+#wall{position:fixed;inset:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
+.flat body{background:#070709 url(../media/wall-flat.webp) center top/max(100%,1100px) auto repeat-y}
+.ec,.ec .pin{background:none!important}.veil{position:absolute;inset:0;background:#070709;z-index:0;will-change:opacity}
+/* сцена мягко выходит из камня */
+#gal:before,#drg:before{content:'';position:absolute;left:0;right:0;height:130px;pointer-events:none;z-index:1}#gal:before{top:100%;background:linear-gradient(#070709,#07070900)}#drg:before{bottom:100%;background:linear-gradient(#07070900,#070709)}
+header:not(#x){backdrop-filter:none}
+h1,h2,h3,.lead,.row,.wrap p{text-shadow:0 1px 14px #0009}.gold{text-shadow:none!important}
+footer{background:linear-gradient(#07070900,#070709d9 40%)}
+:root{--mut:#c9c1b8}
+header{height:64px!important;background:linear-gradient(#070709e6,#07070999 50%,#07070900)!important}
+
+/* Курсы */
+.crsG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:start}
+.crs{background:#111013e6;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid}
+.crs>:is(img,.learnA){display:grid;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.crs>div{padding:22px 24px 24px;display:grid;gap:12px}
+.crs h2{font-size:clamp(26px,2.1vw,34px)!important;margin:0}
+.crs p,.packT .mut{color:#d3cbc2;font-size:16px;line-height:1.5}
+.crs summary{display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0;border-block:1px solid var(--line);font-weight:500}
+.crs summary:after{content:'+';font-size:24px;line-height:1;color:var(--gold);transition:rotate .25s}.crs [open] summary:after{rotate:45deg}
+.crs ol{padding:12px 0 2px;display:grid;gap:8px;font-size:16px;line-height:1.4;color:#d3cbc2}
+.crsF{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px}.crsF em{color:var(--gold);font-size:17px}.crsF .btn{min-height:44px}
+.packs{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,88px);align-items:start}.packT{display:grid;gap:16px}.packT h2{margin:0!important}
+.packs .row{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;padding:15px 0}.packs .row b{font-size:19px}
+.agentB{display:grid;gap:26px}.agentB h2{margin-bottom:14px}
+a.learnC{color:inherit}.learn .acts{margin-bottom:28px}
+#read{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;overflow:hidden;background:#070709}#read[open]{display:grid;grid-template-rows:56px 1fr}
+.readB{display:flex;align-items:center;gap:14px;padding:0 max(18px,var(--g));border-bottom:1px solid var(--line)}.readB span{color:var(--mut);font-size:15px}.readB .x{position:static;float:none;margin:0 0 0 auto;background:#ffffff1c}
+#read iframe{border:0;width:100%;height:100%}.reading{overflow:hidden}
+@media(max-width:1060px){.crsG{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.crsG,.packs{grid-template-columns:minmax(0,1fr)}.packs .row{grid-template-columns:1fr auto}.readB span{display:none}}
+.learnC>img{height:auto!important}
+.bkI{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+
+/* AI OFM: три группы, как на старом сайте */
+.ofmS{margin-top:34px}.ofmS h3{font-size:22px;font-weight:500;margin:0 0 16px}.ofmS[hidden]{display:none}
+.ofmS .ofmLock{grid-column:span 2;aspect-ratio:auto;min-height:220px}
+
+.prc{display:flex;align-items:baseline;gap:12px;margin:0!important}.prc b{font-size:24px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}.prc em{font-style:normal}.prc.big b{font-size:clamp(52px,6vw,88px);letter-spacing:-.03em;line-height:1}
+.allB{display:flex;justify-content:space-between;align-items:end;gap:28px;flex-wrap:wrap;border-block:1px solid var(--line);padding-block:clamp(28px,4vw,52px)}.allB h2{margin:0 0 10px!important}.allB .lead{margin:0}.allB .prc em{color:var(--gold);font-size:19px}
+.askR{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.askR{grid-template-columns:1fr}}
+/* Текст не выделяется, курсор над ним обычный; писать можно только в поля */
+html{-webkit-user-select:none;user-select:none;cursor:default}input:not([type=range]),textarea{-webkit-user-select:text;user-select:text;cursor:text}
+a,button,summary,select,label,[data-pay]{cursor:pointer}button:disabled{cursor:default}img,video{-webkit-user-drag:none}
+/* Ленты вбок */
+.shelf{position:relative}.mv{scroll-snap-type:none!important;scroll-behavior:auto!important}
+@media(hover:hover) and (pointer:fine){.slide,.learnG,.slide>*,.learnG>*{cursor:grab}.grab,.grab *{cursor:grabbing!important}
+.shelf .rowN{position:absolute;z-index:4;width:52px;height:52px;margin-top:-26px;padding:0;display:grid;place-items:center;border:1px solid rgba(255,255,255,.22);border-radius:50%;background:rgba(10,10,12,.82);color:#f5f5f7;opacity:0;transition:opacity .2s,background .2s}.shelf .rowN.l{left:24px}.shelf .rowN.r{right:24px}.rowN svg{width:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rowN.l svg{transform:scaleX(-1)}.shelf:hover .rowN:not(:disabled),.rowN:focus-visible{opacity:1}.shelf .rowN:hover{background:#e11d2a}.rowN:disabled{pointer-events:none}}
+@media(hover:none){.rowN{display:none}}
+/* Конец страницы: дракон уходит в тёмный подвал без стыка */
+#drg .pin:after{content:'';position:absolute;inset:auto 0 0;height:22%;pointer-events:none;background:linear-gradient(#07070900,#070709)}#drg .cap{z-index:2}
+[data-page=home] footer{background:#070709}#drg+footer,main:has(#drg)+footer{border-top:0}
+.allB .prc{padding-inline:0}
+@media(max-width:760px){footer div>a:not(.cm){min-height:40px;display:flex;align-items:center}footer div{gap:2px}
+ /* кнопка не просвечивает сквозь шапку */
+ .over-dark:not(.open) header:not(#x){background:linear-gradient(#070709f2 55%,#07070900)!important}}
