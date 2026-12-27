@@ -18,9 +18,12 @@ void main(){vec2 p=(vec2(gl_FragCoord.x,cv.y-gl_FragCoord.y)-rc.xy)/rc.zw;vec4 c
  o=solid>.5?vec4(c.rgb,1):c;}`;
 class Warp{
  constructor(cv,frag=WARP_F){const g=this.g=cv.getContext('webgl2',WARP_GL);if(!g)throw 0;this.cv=cv;
-  const s=(k,x)=>{const h=g.createShader(k);g.shaderSource(h,x);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS)&&!g.isContextLost())throw Error(g.getShaderInfoLog(h));return h},P=g.createProgram();
-  g.attachShader(P,s(g.VERTEX_SHADER,WARP_V));g.attachShader(P,s(g.FRAGMENT_SHADER,frag));g.linkProgram(P);g.useProgram(P);this.P=P;g.bindVertexArray(g.createVertexArray());
-  this.u={};for(const n of['A','B','M','rc','ua','tile','fade','px','cv','t','two','solid','al'])this.u[n]=g.getUniformLocation(P,n);g.uniform1i(this.u.A,0);g.uniform1i(this.u.B,1);g.uniform1i(this.u.M,2);this.tx=new Map;this.n=0}
+  const s=(k,x)=>{const h=g.createShader(k);g.shaderSource(h,x);g.compileShader(h);return h},P=g.createProgram();
+  g.attachShader(P,s(g.VERTEX_SHADER,WARP_V));g.attachShader(P,s(g.FRAGMENT_SHADER,frag));g.linkProgram(P);this.P=P;g.bindVertexArray(g.createVertexArray());this.u={};this.tx=new Map;this.n=0;
+  // программа собирается в фоне; спрашиваем о ней, только когда готова или уже нужна
+  const x=this.px=g.getExtension('KHR_parallel_shader_compile');if(x){const w=()=>{if(this.dead||this.set||g.isContextLost())return;g.getProgramParameter(P,x.COMPLETION_STATUS_KHR)?this.setup():setTimeout(w,40)};setTimeout(w,40)}}
+ setup(){if(this.set)return;this.set=true;const g=this.g,P=this.P0??=this.P;if(!g.getProgramParameter(P,g.LINK_STATUS)&&!g.isContextLost())throw Error(g.getProgramInfoLog(P));g.useProgram(P);
+  for(const n of['A','B','M','rc','ua','tile','fade','px','cv','t','two','solid','al'])this.u[n]=g.getUniformLocation(P,n);g.uniform1i(this.u.A,0);g.uniform1i(this.u.B,1);g.uniform1i(this.u.M,2)}
  params(){const g=this.g;for(const[k,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,k,v)}
  // текстура кадра; старые переиспользуются, память не растёт
  tex(b,keep){let e=this.tx.get(b);const g=this.g;if(e){e.at=++this.n;return e.t}
@@ -31,7 +34,7 @@ class Warp{
  // заранее отдать видеокарте один следующий кадр, чтобы он не грузился в момент показа
  warm(L){for(const b of L)if(b&&!this.tx.has(b)){this.tex(b);return true}return false}
  flow(d,w,h,tw,th){const g=this.g;this.M=g.createTexture();g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,this.M);g.texImage2D(g.TEXTURE_2D,0,g.RG16F,w,h,0,g.RG,g.FLOAT,d);this.params();this.tw=tw/w;this.th=th/h;this.cols=w/tw|0}
- draw({A,B,t,i,rect,fade,solid,w,h,view}){const g=this.g,u=this.u,ta=A.t||this.tex(A.b,A.keep),tb=B&&(B.t||this.tex(B.b));g.viewport(0,0,this.cv.width,this.cv.height);
+ draw({A,B,t,i,rect,fade,solid,w,h,view}){this.setup();const g=this.g,u=this.u,ta=A.t||this.tex(A.b,A.keep),tb=B&&(B.t||this.tex(B.b));g.viewport(0,0,this.cv.width,this.cv.height);
   g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,ta);if(B){g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tb)}
   g.uniform4f(u.rc,...rect);g.uniform1f(u.al,A.a?1:0);if(A.t)g.uniform4f(u.ua,0,0,1,1);else g.uniform4f(u.ua,A.x/A.b.width,A.y/A.b.height,A.w/A.b.width,A.h/A.b.height);g.uniform2f(u.cv,this.cv.width,this.cv.height);g.uniform2f(u.px,w,h);g.uniform1f(u.t,t);g.uniform1f(u.two,B?1:0);g.uniform1f(u.solid,solid);g.uniform4f(u.fade,...fade,0);
   this.M?g.uniform4f(u.tile,i%this.cols,i/this.cols|0,this.tw,this.th):g.uniform4f(u.tile,0,0,0,0);g.drawArrays(g.TRIANGLES,0,3)}

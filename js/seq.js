@@ -7,6 +7,9 @@ const Pack={got:{},load(dir,j){const id=dir+'-'+(j<0?'all':String(j).padStart(2,
  jobs:new Map,num:0,worker(){if(this.w===undefined){try{const w=new Worker('js/cut.js');w.onmessage=({data:{id,out,bad}})=>{const j=this.jobs.get(id);this.jobs.delete(id);bad?j?.no(bad):j?.ok(out)};w.onerror=()=>{this.w=null;this.jobs.forEach(j=>j.no('worker'));this.jobs.clear()};this.w=w}catch{this.w=null}}return this.w},
  async cut(blob,S,n){const w=this.worker();if(w)try{return await new Promise((ok,no)=>{const id=++this.num;this.jobs.set(id,{ok,no});w.postMessage({id,blob,n,c:S.c,w:S.w,h:S.h})})}catch(e){if(this.w)throw e}
   const all=await createImageBitmap(blob),out=[];for(let k=0;k<n;k++)out.push(await createImageBitmap(all,k%S.c*S.w,(k/S.c|0)*S.h,S.w,S.h));all.close();return out},
+ // большая картинка полосами по rows строк
+ async strips(blob,rows=192){const w=this.worker();if(w)try{return await new Promise((ok,no)=>{const id=++this.num;this.jobs.set(id,{ok,no});w.postMessage({id,blob,rows})})}catch{}
+  const b=await createImageBitmap(blob);return{w:b.width,h:b.height,rows:b.height,S:[b]}},
  async flow(dir){const r=await fetch('flow/'+dir+'.webp');if(!r.ok)throw r.status;const blob=await r.blob(),w=this.worker();if(w)try{return await new Promise((ok,no)=>{const id=++this.num;this.jobs.set(id,{ok,no});w.postMessage({id,blob,flow:1})})}catch{}
   const b=await createImageBitmap(blob,{colorSpaceConversion:'none',premultiplyAlpha:'none'}),v=document.createElement('canvas');v.width=b.width;v.height=b.height;const x=v.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);return{d:readFlow(x.getImageData(0,0,v.width,v.height).data),w:v.width,h:v.height}}};
 class Seq{
@@ -23,7 +26,9 @@ class Seq{
  noClip(){if(!this.clip)return;this.clip.rest();this.clip=null;this.off=true;this.sheets()}
  async pull(){const hw=this.gl&&!this.off&&await canClip(this.dir);if(this.dead)return;if(hw&&this.gl){this.clip=new Clip(this,this.gl,hw);Stat.mode=hw==='prefer-hardware'?'видеокарта':'видео'}else Stat.mode||='картинки';this.sheets()}
  async sheets(){const C=this.clip;const g=C?CLIP_G:this.S.g,left=[...Array(C?C.C.p.length:this.S.m).keys()];
-  if(!this.pre)try{const b=await createImageBitmap(await Pack.load(this.dir,-1));if(this.dead)return b.close();this.pre=b;this.net++;this.last=-1;kick()}catch{}
+  const pre=async()=>{if(!this.pre)try{const b=await createImageBitmap(await Pack.load(this.dir,-1));if(this.dead)return b.close();this.pre=b;this.net++;this.last=-1;kick()}catch{}};
+  // с видеокартой мелкая раскладка нужна, только если первый чёткий кусок задержался в сети
+  if(!C)await pre();else{const t=setTimeout(()=>{if(!this.dead&&!C.tx.size)pre()},900);stop.push(()=>clearTimeout(t))}
   // ближние к текущему кадру идут первыми, две загрузки одновременно
   const run=async()=>{while(left.length&&!this.dead&&this.clip==C){let m=0,b=1e9;left.forEach((j,x)=>{const d=Math.abs((j+.5)*g-this.goal);if(d<b){b=d;m=x}});const j=left.splice(m,1)[0];try{if(C){await C.load(j);if(this.dead)return;C.want(this.cur,1);this.last=-1;kick();continue}const o=await Pack.load(this.dir,j);if(this.dead)return;this.blobs[j]=o;this.net++;this.last=-1;kick()}catch{}}};run();run()}
  async decode(j){if(this.dead||!this.blobs[j]||this.bits.has(j)||this.busy.has(j))return;this.busy.add(j);
@@ -65,7 +70,15 @@ const Lay={v:1,m:new Map,get(el){let e=this.m.get(el);if(!e||e.v!==this.v){const
 // Один общий цикл: спит, когда ничего не движется
 let raf=0,prev=0;const live=new Set,forever=[];
 // Холсты и программы видеокарты готовим заранее, по одному в паузах, чтобы сцена не запиналась на входе
-const later=[];let lt=0;function idle(f){later.push(f);if(!lt){const w=window.requestIdleCallback||(g=>setTimeout(g,60)),run=()=>{later.shift()?.();lt=later.length?w(run):0};lt=w(run)}}
+const later=[];let lt=0,moveAt=-1e4;addEventListener('scroll',()=>{moveAt=performance.now()},{passive:true});const moving=()=>performance.now()-moveAt<160;
+// дождаться паузы в прокрутке, но не дольше max
+const calmly=(max=3000)=>new Promise(r=>{const t=performance.now(),w=()=>!moving()||performance.now()-t>max?r():setTimeout(w,80);w()});
+function idle(f){later.push(f);if(!lt){const w=window.requestIdleCallback||(g=>setTimeout(g,60)),run=()=>{if(moving()){lt=setTimeout(()=>{lt=w(run)},120);return}later.shift()?.();lt=later.length?setTimeout(()=>{lt=w(run)},30):0};lt=w(run)}}
+// Крупные картинки уходят в видеокарту полосами, одна полоса за такт
+const slices=[];let st0=0;function slice(f){slices.push(f);if(!st0){const run=()=>{slices.shift()?.();st0=slices.length?requestAnimationFrame(run):0};st0=requestAnimationFrame(run)}}
+// Ролики стартуют по одному. Пока страница летит, на месте ролика стоит его первый кадр
+const Vid={q:[],n:0,at:0,ask(v,src){if(this.q.some(x=>x.v===v)||!v.paused&&v.src)return;this.q.push({v,src,t:performance.now()});this.pump()},drop(v){this.q=this.q.filter(x=>x.v!==v);if(!v.paused)v.pause()},
+ pump(){if(this.tm)return;const step=()=>{this.tm=0;this.q=this.q.filter(x=>x.v.isConnected);if(!this.q.length)return;const now=performance.now();if(!document.hidden&&now>=this.at){const i=moving()?this.q.findIndex(x=>now-x.t>1400):0;if(i>=0){const{v,src}=this.q.splice(i,1)[0];this.at=now+1200;const free=()=>{this.at=Math.min(this.at,performance.now()+(moving()?260:60))};v.addEventListener('playing',free,{once:true});if(!v.src)v.src=src;v.play().catch(free)}}if(this.q.length)this.tm=setTimeout(step,60)};this.tm=setTimeout(step,30)}};
 function kick(){if(!raf){prev=performance.now();raf=requestAnimationFrame(loop)}}
 function loop(t){const dt=clamp((t-prev)/1000,.001,.05);prev=t;let go=false;for(const f of forever)try{go=f(dt,t)||go}catch(e){console.error(e.stack)}for(const f of live)try{go=f(dt,t)||go}catch(e){console.error(e.stack)}raf=go?requestAnimationFrame(loop):0}
 // Колесо мыши: страница едет мягко и в одном такте со сценами. Тачпад и телефон не трогаем, там инерция своя
