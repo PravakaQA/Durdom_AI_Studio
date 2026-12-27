@@ -69,7 +69,7 @@ class HallGL extends Warp{
   await Promise.all([im('S','media/kv-0.webp',1),im('F','media/hall-light.webp'),im('K','media/hall-mask.webp')]);
   await calmly();if(this.dead)return;await this.bones();this.empty();await calmly(1e9,()=>this.dead);if(!this.dead)this.film()}
  // тот же зал без рыцаря: фон, который открывается за рукой
- async empty(){const hw=await canClip('plate');if(!hw||this.dead)return;const W=this,sq={dir:'plate',n:CLIP.plate.n,cur:0,last:0,get gl(){return W.dead?null:W},noClip(){W.pl=null}},L=new Clip(sq,this,hw);L.cap=small()?6:10;for(let j=0;j<L.C.p.length&&!this.dead;j++)for(let k=0;k<3;k++)try{await L.load(j);break}catch{}if(!this.dead){this.pl=L;kick()}}
+ async empty(){const hw=await canClip('plate');if(!hw||this.dead)return;const W=this,sq={dir:'plate',n:CLIP.plate.n,cur:0,last:0,get gl(){return W.dead?null:W},noClip(){W.pl=null}},L=new Clip(sq,this,hw);L.cap=3;for(let j=0;j<L.C.p.length&&!this.dead;j++)for(let k=0;k<3;k++)try{await L.load(j);break}catch{}if(!this.dead){this.pl=L;kick()}}
  // рыцарь на экране: видео одним куском, дальше туда и обратно без склеек. Второй такой же ролик ждёт на начале петли
  film(){const u=`media/kv${small()?'-s':''}.mp4`,mk=()=>{const e=document.createElement('video');e.muted=e.playsInline=true;e.setAttribute('playsinline','');e.setAttribute('muted','');e.preload='auto';e.src=u;return e};const a=mk();this.vid={v:[a],k:0,tx:null,at:-1,on:false};a.onerror=()=>{this.vid=null};
   // второй нужен только тому, кто остался у экрана
@@ -89,11 +89,11 @@ class HallGL extends Warp{
   g.bindVertexArray(A);at('p',3,g.UNSIGNED_SHORT,n*6,0);at('n',3,g.BYTE,n*3,n*6);at('j',4,g.UNSIGNED_BYTE,n*4,n*9);at('w',4,g.UNSIGNED_BYTE,n*4,n*13);const ib=g.createBuffer(),io=n*17+(n*17&1);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint8Array(b,io,SKEL.nt*6),g.STATIC_DRAW);g.bindVertexArray(null);
   const W=this.sw=small()?480:800,H=this.shh=W*9/16;g.activeTexture(g.TEXTURE10);const t=this.st0=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA16F,W,H);this.params();const d=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT16,W,H);
   const F=this.sf=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,F);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);const ok=g.checkFramebufferStatus(g.FRAMEBUFFER)===g.FRAMEBUFFER_COMPLETE;g.bindFramebuffer(g.FRAMEBUFFER,null);this.sk=ok;self.__sk=ok;kick()}catch(e){console.warn('skel',e);try{g.bindVertexArray(null);g.bindFramebuffer(g.FRAMEBUFFER,null)}catch{}}}
- skel(C,M){const g=this.g,o=this.so,vp=g.getParameter(g.VIEWPORT),va=g.getParameter(g.VERTEX_ARRAY_BINDING),bl=g.isEnabled(g.BLEND);g.useProgram(this.SP);g.bindVertexArray(this.sa);g.bindFramebuffer(g.FRAMEBUFFER,this.sf);g.viewport(0,0,this.sw,this.shh);g.disable(g.BLEND);g.clearColor(0,0,0,0);g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+ skel(C,M,fall){const g=this.g,o=this.so,vp=g.getParameter(g.VIEWPORT),va=g.getParameter(g.VERTEX_ARRAY_BINDING),bl=g.isEnabled(g.BLEND);g.useProgram(this.SP);g.bindVertexArray(this.sa);g.bindFramebuffer(g.FRAMEBUFFER,this.sf);g.viewport(0,0,this.sw,this.shh);g.disable(g.BLEND);g.clearColor(0,0,0,0);g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
   g.uniform4fv(o.C,C);g.uniform4fv(o.M,M);g.uniform3fv(o.lo,SKEL.lo);g.uniform3fv(o.sz,SKEL.hi.map((x,i)=>x-SKEL.lo[i]));
   // чуть раздутый контур под сеткой: край рыцаря даёт чёткая маска, а не грубая сетка
-  g.disable(g.DEPTH_TEST);g.uniform1f(o.mesh,1);g.uniform1f(o.fall,1);for(const r of[.014,.007]){g.uniform1f(o.sh,r);g.drawElements(g.TRIANGLES,SKEL.nt*3,g.UNSIGNED_SHORT,0)}
-  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.uniform1f(o.mesh,1);g.uniform1f(o.sh,0);g.uniform1f(o.fall,1);g.drawElements(g.TRIANGLES,SKEL.nt*3,g.UNSIGNED_SHORT,0);g.disable(g.DEPTH_TEST);
+  g.disable(g.DEPTH_TEST);g.uniform1f(o.mesh,1);g.uniform1f(o.fall,fall);for(const r of[.014,.007]){g.uniform1f(o.sh,r);g.drawElements(g.TRIANGLES,SKEL.nt*3,g.UNSIGNED_SHORT,0)}
+  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.uniform1f(o.mesh,1);g.uniform1f(o.sh,0);g.uniform1f(o.fall,fall);g.drawElements(g.TRIANGLES,SKEL.nt*3,g.UNSIGNED_SHORT,0);g.disable(g.DEPTH_TEST);
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.bindVertexArray(va);g.viewport(...vp);if(bl)g.enable(g.BLEND);g.useProgram(this.P)}
  async stills(put,im){Pack.flow('knight').then(f=>put('N',f)).catch(()=>{});for(const[k,n]of[['L','left'],['C','front'],['R','right'],['U','up'],['D','down']])await im(k,`media/kn-${n}.webp`,1)}
  draw(a){const a0=a,g=this.g,v=this.v,s=this.st,X=this.pic;g.useProgram(this.P);if(!s||!this.ok)return super.draw(a);const f=a.i+(a.B?a.t:0),i=Math.min(HN-1,a.i),j=Math.min(HN-1,i+1),u=f-i;
@@ -103,7 +103,9 @@ class HallGL extends Warp{
   // плоскость окон
   const Y=6.35,R=r=>[C[r*4],C[r*4+2],C[r*4+1]*Y+C[r*4+3]],r0=R(0),r1=R(1),r3=R(3),m=[...r0.map((x,k)=>.5*x+.5*r3[k]),...r1.map((x,k)=>.5*r3[k]-.5*x),...r3];g.uniformMatrix3fv(v.win,false,m3col(m3inv(m)));
   const q=QUAD.hall,Q=q[i].map((e,k)=>[mix(e[0],q[j][k][0],u),1-mix(e[1],q[j][k][1],u)]);g.uniformMatrix3fv(v.sq,false,m3col(quadInv(Q)));
-  let sk=0;const L=this.pl;if(L&&s.on>0){const n=L.seq.n,a=Math.min(n-1,i),b=Math.min(n-1,j);L.seq.cur=a;if(f<n)L.want(f,this.pf>f?-1:1);this.pf=f;const x=L.tx.get(a),y=L.tx.get(b)||x;if(this.sk&&s.M&&x&&f<n-1){sk=1;this.skel(C,s.M);bind(11,x);bind(12,y)}else{bind(11,null);bind(12,null)}}bind(10,this.st0);this.kk=mix(this.kk||0,sk,.12);g.uniform1f(v.sk,sk?1:0);
+  let sk=0;const L=this.pl;
+  // второй декодер рядом с первым съедает видеокарту, поэтому руки рыцаря оживают, когда прокрутка замедлилась, и плавно замирают, когда страница летит
+  const live=!fast();if(!live&&this.amp>0)this.amp=Math.max(0,this.amp-.12);if(L&&s.on>0&&(live||this.amp>0)){const n=L.seq.n,a=Math.min(n-1,i),b=Math.min(n-1,j);L.seq.cur=a;if(f<n)L.want(f,this.pf>f?-1:1);this.pf=f;const x=L.tx.get(a),y=L.tx.get(b)||x;if(live)this.amp=x&&L.tx.has(b)?Math.min(1,(this.amp||0)+.04):this.amp||0;if(this.sk&&s.M&&x&&this.amp>0&&f<n-1){sk=1;this.skel(C,s.M,this.amp*this.amp*(3-2*this.amp));bind(11,x);bind(12,y)}else{bind(11,null);bind(12,null)}}bind(10,this.st0);this.kk=mix(this.kk||0,sk,.12);g.uniform1f(v.sk,sk?1:0);
   g.uniform3fv(v.fl,HALLFL.flatMap(([x,y,z])=>{const e=pr(x,y,z);return[e[0],e[1],.036*e[2]*Kf*1.7778]}));
   g.uniform1f(v.tm,s.tm);g.uniform1f(v.bolt,s.bolt);g.uniform1f(v.candle,s.candle);g.uniform1f(v.breath,s.breath);
   // какой ракурс рыцаря показать: u от -2 (профиль) до 1 (вправо), v вверх и вниз
