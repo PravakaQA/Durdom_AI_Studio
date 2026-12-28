@@ -33,7 +33,7 @@ ${D.parts.map(([t,x])=>`<div class="cap"><h2 class="gold">${t}</h2><p>${x}</p></
    caps.forEach((e,j)=>{const d=n-(j+1);let q=smooth(-.42,-.12,d)*(j===6?1-smooth(B+A-.02,B+A+.04,t):1-smooth(.12,.42,d));if(q>.5)cur=j;e.style.opacity=q;e.style.visibility=q>.01?'visible':'hidden';e.style.setProperty('--y',(1-q)*18+'px')});if(cur!==last){if(cur>=0)Snd.hit('steel',.6);last=cur}});
   // влёт в прорезь и выход в зал
   const PV=HV(0),y=new Seq(fc,'fly',76,{ease:9,view(f,w,h){if(w>=h)return{cover:true,s:1,fx:.5,fy:.5};const c=(h/900)/(w/1600);if(f<5){const a=PV(131,w,h),b=PV(47,w,h),t=f/5;return{s:mix(a.s,b.s,t),fx:mix(a.fx,b.fx,t),fy:.5,px:.5,py:mix(a.py,b.py,t)}}
-   const b=PV(47-47*clamp((f-5)/23),w,h),t=smooth(27,42,f);return{s:mix(b.s,c,t),fx:mix(mix(b.fx,.5,t),.44,smooth(54,68,f)),fy:.5,px:.5,py:mix(b.py,.5,t)}}});let air=false;
+   const b=PV(47-47*clamp((f-5)/23),w,h),t=smooth(27,42,f);return{s:mix(b.s,c,t),fx:mix(mix(b.fx,.5,t),.4,smooth(54,68,f)),fy:.5,px:.5,py:mix(b.py,.5,t)}}});let air=false;
   scene('#helm',y,P=>{const t=P*(H-1),q=clamp((t-A-B)/C);y.goal=q*75;fc.style.visibility=q>0?'visible':'hidden';hallSwap(P);if(q>.55&&!air){air=true;Snd.hit('air',1.6)}if(q<.3)air=false});
   runHall();runGal();runCmp();runAnime();runClients();runKit();runDrg()}
  return{html,run}}
